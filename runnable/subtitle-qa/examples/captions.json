@@ -1,0 +1,5 @@
+[
+  {"id": 1, "start": 0.0, "end": 2.8, "text": "The clock is running."},
+  {"id": 2, "start": 2.2, "end": 2.45, "text": "Check the display."},
+  {"id": 3, "start": 4.5, "end": 6.6, "text": "Record the time."}
+]

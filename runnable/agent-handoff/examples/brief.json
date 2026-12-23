@@ -1,0 +1,7 @@
+{
+  "source": "請在下午三點前把藍色筆記本交給小林。",
+  "draft": "Give Lin the red notebook before 3 PM.",
+  "instructions": "Use natural English. Keep the name Lin, the color blue, the object notebook, and the deadline before 3 PM. Preserve politeness.",
+  "required_phrases": ["Lin", "blue", "notebook", "before 3 PM"],
+  "forbidden_phrases": ["red"]
+}

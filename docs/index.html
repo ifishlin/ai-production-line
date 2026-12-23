@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI production line · YuYu Lin</title>
+<meta name="description" content="Three systems built with and on language models: an animation studio with 25 checkpointed steps, a video pipeline with 26 gates and a cost ledger, and a localization process with an independent reviewer.">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff; --bg-2: #f5f4f0; --ink: #191919; --ink-2: #666666; --line: #e3e1dc;
+    --series-1: #257de0; --link: #1b63b8;
+    --max: 980px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { color-scheme: dark; --bg: #191919; --bg-2: #222222; --ink: #efefef; --ink-2: #9c9c9c; --line: #333333; --series-1: #338ced; --link: #6fb0f5; }
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 17px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.55; }
+  a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  main { max-width: var(--max); margin: 0 auto; padding: 0 20px 80px; }
+  header.hero { padding: 56px 0 24px; }
+  header.hero h1 { font-size: 2.2rem; line-height: 1.15; margin: 0 0 12px; letter-spacing: -0.01em; }
+  header.hero p.lead { font-size: 1.15rem; max-width: 46em; margin: 0 0 8px; }
+  header.hero p.meta { color: var(--ink-2); margin: 0; font-size: 0.95rem; }
+  .video { margin: 28px 0 8px; background: #000; border-radius: 8px; overflow: hidden; }
+  .video video { display: block; width: 100%; height: auto; }
+  .caption { color: var(--ink-2); font-size: 0.9rem; margin: 6px 0 0; }
+  .numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 36px 0; }
+  .numbers div { background: var(--bg-2); border-radius: 8px; padding: 14px 16px; }
+  .numbers b { display: block; font-size: 1.6rem; line-height: 1.1; letter-spacing: -0.01em; }
+  .numbers span { color: var(--ink-2); font-size: 0.88rem; }
+  pre.line { background: var(--bg-2); border-radius: 8px; padding: 16px 18px; overflow-x: auto; font-size: 0.78rem; line-height: 1.5; margin: 0 0 8px; }
+  h2 { font-size: 1.45rem; margin: 56px 0 10px; letter-spacing: -0.01em; }
+  h3 { font-size: 1.1rem; margin: 26px 0 6px; }
+  section p { max-width: 46em; }
+  .cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 16px; }
+  .case { border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; }
+  .case img { width: calc(100% + 40px); margin: -18px -20px 14px; border-radius: 10px 10px 0 0; aspect-ratio: 16/9; object-fit: cover; }
+  .case h3 { margin: 0 0 6px; }
+  .case .what { color: var(--ink-2); font-size: 0.92rem; margin: 0 0 10px; }
+  .case ul { padding-left: 18px; margin: 0 0 12px; font-size: 0.95rem; }
+  .case li { margin-bottom: 5px; }
+  .case .more { margin-top: auto; font-size: 0.95rem; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.93rem; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--ink-2); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  ol.habits { padding-left: 22px; max-width: 46em; }
+  ol.habits li { margin-bottom: 10px; }
+  /* chart */
+  .viz-root { margin: 16px 0 0; }
+  .viz-root figure { margin: 0; }
+  .viz-root figcaption { font-size: 0.9rem; color: var(--ink-2); margin-top: 6px; }
+  .viz-root svg { width: 100%; height: auto; display: block; font-family: inherit; }
+  .viz-root .bar { fill: var(--series-1); }
+  .viz-root .hit { fill: transparent; cursor: default; }
+  .viz-root .hit:hover + .bar, .viz-root .hit:focus + .bar { opacity: 0.8; }
+  .viz-root .lbl { fill: var(--ink); font-size: 13px; }
+  .viz-root .axis { stroke: var(--line); stroke-width: 1; }
+  .viz-root .tick { fill: var(--ink-2); font-size: 12px; }
+  .viz-root .grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 3; }
+  .tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--bg); padding: 6px 9px; border-radius: 6px; font-size: 0.85rem; line-height: 1.35; opacity: 0; transition: opacity .08s; z-index: 10; white-space: nowrap; }
+  details { margin-top: 10px; font-size: 0.93rem; }
+  summary { cursor: pointer; color: var(--link); }
+  footer { color: var(--ink-2); font-size: 0.9rem; border-top: 1px solid var(--line); padding-top: 18px; margin-top: 64px; }
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <h1>AI production line</h1>
+  <p class="lead">Three systems built with and on language models that take a book chapter to a narrated animation, and the animation to an English dub with subtitles in three languages. This page is the case study; the repository has the write-ups, the artifacts and the parts that run.</p>
+  <p class="meta">YuYu Lin · August–December 2026 · <a href="https://github.com/ifishlin/ai-production-line">repository</a></p>
+  <div class="video">
+    <video controls preload="metadata" poster="media/frame_trex.jpg" src="media/excerpt_ep1_en.mp4"></video>
+  </div>
+  <p class="caption">Episode 1, English version, first 2 min 47 s of 19 min 41 s. Images generated per shot from a storyboard the studio wrote (case 1); English narration translated, reviewed and fitted to the Chinese timing (case 3); voice: TTS. The chapter adapts a published book; narration is rewritten, not read.</p>
+</header>
+
+<section class="numbers" aria-label="Key numbers">
+  <div><b>25</b><span>steps, 64 checkpoints, 7 user stop points in the animation studio</span></div>
+  <div><b>40,602</b><span>action records over 15 episodes, every write attributed</span></div>
+  <div><b>26</b><span>gates a video must pass; each one traces to a real failure</span></div>
+  <div><b>US$106.59</b><span>369 priced model calls for one long-form production, in a ledger</span></div>
+  <div><b>2,157</b><span>subtitle cues reviewed by an independent agent across 2 episodes</span></div>
+  <div><b>15 / 15</b><span>delivery gates passed, re-run from scratch, both episodes</span></div>
+</section>
+
+<section>
+  <h2>One line, three systems</h2>
+<pre class="line">chapter photos ──▶ [1] animation studio ──▶ Chinese episode ──▶ [3] localization ──▶ English dub + subtitles
+                                                                    ▲
+URL or topic ──▶ [2] video pipeline ──▶ subtitled explainer          (same gate design, same validators)</pre>
+  <div class="cases">
+    <article class="case">
+      <img src="media/frame_camera.jpg" alt="Frame from the episode: the time traveller, mud-splattered, raises a camera">
+      <h3>1 · Animation studio</h3>
+      <p class="what">Book chapter photos → a 20-minute 2D animation. 25 steps, web UI + CLI, 47 request types to Claude CLI and Codex.</p>
+      <ul>
+        <li>A model's reply passes envelope, shape and rule checks before it is adopted; the <em>step</em> is done only when its checkpoint finds the files on disk. A well-formed reply with zero facts stopped the run.</li>
+        <li>Every write goes through one API and is recorded with who did it; a write outside the step in progress is refused unless the user's own words are attached.</li>
+        <li>Rules, checkpoints, executors and UI strings live in data files, not in a chat or a memory.</li>
+      </ul>
+      <p class="more"><a href="https://github.com/ifishlin/ai-production-line/blob/main/cases/01-animation-studio.md">Case file</a> · <a href="https://github.com/ifishlin/ai-production-line/tree/main/runnable/request-check">runnable: request-check</a></p>
+    </article>
+    <article class="case">
+      <img src="media/frame_savanna.jpg" alt="Frame from the episode: a cheetah, gazelle, zebra and lion running across a savanna">
+      <h3>2 · Video pipeline</h3>
+      <p class="what">A URL or topic → a subtitled explainer or short. 8 automated steps, an editor for what they miss, a local Qwen model and the Claude CLI.</p>
+      <ul>
+        <li>26 named gates on the script; 20 block the build. <code>uncredited</code>, <code>samey</code>, <code>stand_in</code>, <code>clipped</code>: each is a failure that once shipped.</li>
+        <li>The house rule: a fixed bug becomes a gate, a step, or a thing produced every time. Visual errors never raise, so looking has to be forced.</li>
+        <li>Every model call is priced in a ledger; prompting strategies were compared on dollars and tokens, not on feel.</li>
+      </ul>
+      <p class="more"><a href="https://github.com/ifishlin/ai-production-line/blob/main/cases/02-video-pipeline.md">Case file</a> · <a href="https://github.com/ifishlin/ai-production-line/tree/main/runnable/subtitle-qa">runnable: subtitle-qa</a></p>
+    </article>
+    <article class="case">
+      <img src="media/frame_trex.jpg" alt="Frame from the episode: a Tyrannosaurus chases the time traveller through a redwood forest">
+      <h3>3 · Localization</h3>
+      <p class="what">Chinese narration + shot images → US-English dub script and ja / de / es-419 subtitles with verified timing. Packaged as two reusable Claude Code skills.</p>
+      <ul>
+        <li>Translator, reviewer and native-ear editor are separate agents; the reviewer scores and cannot edit. 413 lines, 2,157 cues, every shot image opened.</li>
+        <li>A delivery gate re-runs the validators and checks that each step <em>happened</em>: reviews, recorded decisions, current snapshot, no fabricated timing.</li>
+        <li>Per-locale rules from the Netflix style guides, dated; dub fitted at 1.25× with 85 % median fill and no line over.</li>
+      </ul>
+      <p class="more"><a href="https://github.com/ifishlin/ai-production-line/blob/main/cases/03-localization.md">Case file</a> · <a href="https://github.com/ifishlin/ai-production-line/tree/main/runnable/agent-handoff">runnable: agent-handoff</a></p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <h2>What one long-form production cost</h2>
+  <p>The video pipeline appends every Claude CLI call to a ledger with task, model, seconds, tokens by class and price. 369 calls over 9 working days in October–November 2026 for one long-form video and its English twin: US$106.59 in total, 2.52 million output tokens. Opus took 295 calls (US$91.76), Sonnet 74 (US$14.83). Two calls failed; the ledger keeps the error text.</p>
+  <div class="viz-root">
+    <figure>
+      <svg id="costchart" viewBox="0 0 900 400" role="img" aria-labelledby="cc-title cc-desc">
+        <title id="cc-title">Model spend by task, US dollars</title>
+        <desc id="cc-desc">Horizontal bars. Matching footage to the timeline 21.31; planning shots 20.34; writing the script 14.35; facts from footage 10.40; choosing frames 7.77; narration 7.65; grounding 5.13; English twin 4.67; all other tasks 14.98.</desc>
+      </svg>
+      <figcaption>Spend by task, US$. Source: <code>costs/ledger.jsonl</code>, aggregated in <a href="https://github.com/ifishlin/ai-production-line/blob/main/artifacts/video/ledger_summary.json">ledger_summary.json</a>. Hover a bar for calls and model time.</figcaption>
+    </figure>
+    <details>
+      <summary>Table view</summary>
+      <table id="costtable">
+        <thead><tr><th>Task</th><th>What it does</th><th class="num">Calls</th><th class="num">US$</th><th class="num">Model minutes</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </details>
+  </div>
+  <div class="tip" id="tip" role="status" aria-live="polite"></div>
+</section>
+
+<section>
+  <h2>Five habits that run through all three</h2>
+  <ol class="habits">
+    <li><strong>A model's reply is checked before anything uses it, and a valid reply is still not a finished step.</strong> Envelope, shape, rules; then the checkpoint looks at the files on disk.</li>
+    <li><strong>A bug, once fixed, becomes a check.</strong> A gate the build cannot pass, a step that puts the thing in front of you, or an output produced every time so that looking happens. The rules that got broken were the ones that lived only in a document.</li>
+    <li><strong>The model that produced something does not judge it.</strong> Translation and review are separate agents with separate prompts; the reviewer cannot edit.</li>
+    <li><strong>Every decision and every write is a record.</strong> Who, when, why. Native-speaker suggestions are recorded with the decision and the decider; an override needs the user's own words.</li>
+    <li><strong>Cost and coverage are measured, not estimated, and the numbers say what they do not cover.</strong> 2,157 reviewed cues is review coverage, not a native speaker's approval.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Who did what</h2>
+  <p>The code in the three source projects was written by Claude Code and Codex from my specifications; in the video pipeline 450 of 481 commits carry Claude's co-author trailer. I designed the workflows, wrote the rules the checks enforce, reviewed every output that reached a person, and asked for each mechanism after seeing the failure that needed it. The runnable extracts in the repository and this page were produced the same way, and I ran what is shown.</p>
+  <p>The source projects are private. The animation adapts chapters of a published book, so only the excerpt above is shown. The video pipeline's news shorts are not shown; only aggregate numbers from that work are.</p>
+</section>
+
+<footer>
+  <p>YuYu Lin · <a href="https://github.com/ifishlin">github.com/ifishlin</a> · Video excerpt and frames shown for review, not licensed for reuse. Code in the repository: MIT.</p>
+</footer>
+</main>
+
+<script>
+(function () {
+  var tasks = [
+    ["footage-times", "match footage to the timeline", 134, 21.31, 6981],
+    ["shots", "plan the shots", 45, 20.34, 12539],
+    ["script", "write the script", 52, 14.35, 5178],
+    ["footage-facts", "extract facts from footage", 23, 10.40, 7009],
+    ["frames", "choose frames", 29, 7.77, 1805],
+    ["narrate", "write the spoken script", 13, 7.65, 3251],
+    ["ground", "ground claims in sources", 21, 5.13, 2303],
+    ["long-twin", "make the English twin", 12, 4.67, 1580],
+    ["other (10 tasks)", "spine, outline match, facts, hunt, lines, b-roll, anchor, places, background, terms", 40, 14.98, 5226]
+  ];
+  var svg = document.getElementById("costchart");
+  var ns = "http://www.w3.org/2000/svg";
+  var W = 900, left = 190, right = 60, top = 16, rowH = 38, bottom = 40;
+  var H = top + rowH * tasks.length + bottom;
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  var max = 25, plotW = W - left - right;
+  function x(v) { return left + v / max * plotW; }
+  function el(name, attrs, text) {
+    var e = document.createElementNS(ns, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  [0, 5, 10, 15, 20, 25].forEach(function (v) {
+    svg.appendChild(el("line", { "class": v === 0 ? "axis" : "grid", x1: x(v), x2: x(v), y1: top, y2: top + rowH * tasks.length }));
+    svg.appendChild(el("text", { "class": "tick", x: x(v), y: top + rowH * tasks.length + 22, "text-anchor": "middle" }, "$" + v));
+  });
+  var tip = document.getElementById("tip");
+  tasks.forEach(function (t, i) {
+    var y = top + i * rowH + 7, h = rowH - 14;
+    svg.appendChild(el("text", { "class": "lbl", x: left - 10, y: y + h / 2 + 5, "text-anchor": "end" }, t[0]));
+    var hit = el("rect", { "class": "hit", x: left - 185, y: top + i * rowH, width: plotW + 185 + right, height: rowH, tabindex: 0 });
+    var bar = el("rect", { "class": "bar", x: x(0), y: y, width: Math.max(0, x(t[3]) - x(0)), height: h, rx: 4, ry: 4 });
+    var label = "$" + t[3].toFixed(2) + " · " + t[2] + " calls · " + Math.round(t[4] / 60) + " min of model time\n" + t[1];
+    function show(ev) {
+      tip.textContent = "";
+      label.split("\n").forEach(function (s, j) { if (j) tip.appendChild(document.createElement("br")); tip.appendChild(document.createTextNode(s)); });
+      tip.style.opacity = 1;
+      var px = ev && ev.clientX != null ? ev.clientX : hit.getBoundingClientRect().left + 200;
+      var py = ev && ev.clientY != null ? ev.clientY : hit.getBoundingClientRect().top;
+      tip.style.left = Math.min(px + 14, window.innerWidth - tip.offsetWidth - 8) + "px";
+      tip.style.top = (py - 10 - tip.offsetHeight) + "px";
+    }
+    function hide() { tip.style.opacity = 0; }
+    hit.addEventListener("mousemove", show); hit.addEventListener("mouseleave", hide);
+    hit.addEventListener("focus", show); hit.addEventListener("blur", hide);
+    svg.appendChild(hit); svg.appendChild(bar);
+    if (i < 3) svg.appendChild(el("text", { "class": "lbl", x: x(t[3]) + 8, y: y + h / 2 + 5 }, "$" + t[3].toFixed(2)));
+  });
+  // a left-anchored baseline over the bars so the rounded data-ends sit on it
+  svg.appendChild(el("line", { "class": "axis", x1: x(0), x2: x(0), y1: top, y2: top + rowH * tasks.length }));
+  var tb = document.querySelector("#costtable tbody");
+  tasks.forEach(function (t) {
+    var tr = document.createElement("tr");
+    [t[0], t[1], t[2], t[3].toFixed(2), Math.round(t[4] / 60)].forEach(function (v, j) {
+      var td = document.createElement("td"); td.textContent = v; if (j >= 2) td.className = "num"; tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+})();
+</script>
+</body>
+</html>

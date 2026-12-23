@@ -1,0 +1,184 @@
+{
+ "_note": "Excerpt of the live checkpoints.json (steps 1-3, 7, 14, 16, 17 of 25). kind: auto = program checks a file or format; rule = program checks a rule whose parameters live in rules.json; manual = a person ticks it (you = user, me = Claude in the chat). stop = the user must confirm before the step counts as done.",
+ "steps": {
+  "1": {
+   "stop": false,
+   "checks": [
+    {
+     "id": "chapter",
+     "kind": "auto",
+     "fn": "episode_fields",
+     "args": [
+      "chapter",
+      "flow_url"
+     ],
+     "title": "episode.json 填了章節和 Flow 專案網址"
+    }
+   ]
+  },
+  "2": {
+   "stop": false,
+   "checks": [
+    {
+     "id": "facts",
+     "kind": "auto",
+     "fn": "json_list",
+     "args": [
+      "science/book_facts.json",
+      "facts"
+     ],
+     "title": "書上的知識點清單存在、至少一點"
+    },
+    {
+     "id": "spot",
+     "kind": "manual",
+     "who": "me",
+     "title": "Claude 抽查過知識點（每批 2 點對照書頁）"
+    }
+   ]
+  },
+  "3": {
+   "stop": false,
+   "checks": [
+    {
+     "id": "verdict",
+     "kind": "auto",
+     "fn": "facts_verdict",
+     "args": [
+      "science/book_facts.json"
+     ],
+     "title": "每一點都有判定和出處"
+    },
+    {
+     "id": "review",
+     "kind": "manual",
+     "who": "me",
+     "title": "Claude 覆核：有爭議／有誤的每點親自看，每點定可以用／不能用"
+    }
+   ]
+  },
+  "7": {
+   "stop": true,
+   "checks": [
+    {
+     "id": "inputs",
+     "kind": "auto",
+     "fn": "file_exists",
+     "args": [
+      "outline_inputs.json"
+     ],
+     "title": "要求清單（outline_inputs.json）存在"
+    },
+    {
+     "id": "outline",
+     "kind": "auto",
+     "fn": "json_list",
+     "args": [
+      "outline.json",
+      "sections"
+     ],
+     "title": "大綱存在、有分段"
+    },
+    {
+     "id": "facts_used",
+     "kind": "auto",
+     "fn": "outline_facts_usable",
+     "args": [],
+     "title": "大綱用到的知識點都是判定可以用的"
+    },
+    {
+     "id": "confirm",
+     "kind": "manual",
+     "who": "you",
+     "title": "你確認大綱"
+    }
+   ]
+  },
+  "14": {
+   "stop": false,
+   "checks": [
+    {
+     "id": "narr",
+     "kind": "rule",
+     "fn": "narration_coverage",
+     "args": [],
+     "title": "每句旁白至少配到一格，一字不差"
+    },
+    {
+     "id": "wide",
+     "kind": "rule",
+     "fn": "big_dino_wider",
+     "args": [],
+     "title": "HERO＋大恐龍的格有遠一級的 W"
+    }
+   ]
+  },
+  "16": {
+   "stop": false,
+   "checks": [
+    {
+     "id": "drawn",
+     "kind": "auto",
+     "fn": "cells_have_candidates",
+     "args": [],
+     "title": "每格至少有一張候選圖（檔案存在）"
+    },
+    {
+     "id": "refs16",
+     "kind": "auto",
+     "fn": "refs_attachable",
+     "args": [],
+     "title": "每格要附的參考圖都在 flowbot 可以附的名單"
+    }
+   ]
+  },
+  "17": {
+   "stop": true,
+   "checks": [
+    {
+     "id": "picked",
+     "kind": "auto",
+     "fn": "cells_picked",
+     "args": [],
+     "title": "每格都挑了一張"
+    },
+    {
+     "id": "up2k",
+     "kind": "auto",
+     "fn": "picks_upscaled",
+     "args": [],
+     "title": "挑中的圖都放大成 2K 了（挑完按「放大挑中的圖」）"
+    },
+    {
+     "id": "voice",
+     "kind": "auto",
+     "fn": "voice_complete",
+     "args": [],
+     "title": "每格旁白都有配音檔"
+    },
+    {
+     "id": "rough",
+     "kind": "auto",
+     "fn": "render_exists",
+     "args": [
+      "rough"
+     ],
+     "title": "粗剪已壓片"
+    },
+    {
+     "id": "voice_current",
+     "kind": "rule",
+     "fn": "voice_text_current",
+     "args": [],
+     "title": "挑中的配音念的字跟現在的旁白一樣"
+    },
+    {
+     "id": "confirm",
+     "kind": "manual",
+     "who": "you",
+     "title": "你看過粗剪、按確認"
+    }
+   ]
+  }
+ }
+}

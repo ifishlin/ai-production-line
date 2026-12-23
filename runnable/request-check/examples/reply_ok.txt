@@ -1,0 +1,19 @@
+Here is the result.
+
+```json
+{
+ "request": "R2",
+ "result": {
+  "chapter": "ch01_trex",
+  "count": 3,
+  "facts": [
+   {"n": 1, "page": 1, "text": "Tyrannosaurus rex lived about 66 million years ago.", "kind": "date"},
+   {"n": 2, "page": 1, "text": "An adult T. rex could weigh around 8 tonnes.", "kind": "number"},
+   {"n": 3, "page": 2, "text": "Its top running speed is still debated.", "kind": "claim"}
+  ],
+  "reshoot": []
+ },
+ "questions": [],
+ "problems": []
+}
+```

@@ -1,0 +1,14 @@
+{
+ "request": "R2",
+ "result": {
+  "chapter": "ch08_black_death",
+  "count": 2,
+  "facts": [
+   {"n": 1, "page": 1, "text": "The plague reached Europe in 1347.", "kind": "date"},
+   {"n": 2, "page": 1, "text": "Up to half of Europe's population died.", "kind": "number"}
+  ],
+  "reshoot": []
+ },
+ "questions": [],
+ "problems": []
+}}

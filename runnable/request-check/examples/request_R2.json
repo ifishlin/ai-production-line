@@ -1,0 +1,21 @@
+{
+ "id": "R2",
+ "step": 2,
+ "name": "List the facts stated in this chapter",
+ "to": "claude-cli",
+ "result_schema": {
+  "chapter": "",
+  "count": 0,
+  "facts": [
+   {
+    "n": 0,
+    "page": 0,
+    "text": "",
+    "kind": "fact|claim|number|date"
+   }
+  ],
+  "reshoot": [
+   {"page": 0, "why": ""}
+  ]
+ }
+}

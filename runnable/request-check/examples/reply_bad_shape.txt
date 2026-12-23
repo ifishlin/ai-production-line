@@ -1,0 +1,11 @@
+{
+ "request": "R2",
+ "result": {
+  "chapter": "ch01_trex",
+  "count": "three",
+  "facts": [
+   {"n": 1, "page": 1, "text": "Tyrannosaurus rex lived about 66 million years ago.", "kind": "trivia"},
+   {"n": 1, "page": 2, "text": "Its top running speed is still debated."}
+  ]
+ }
+}

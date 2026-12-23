@@ -1,0 +1,107 @@
+{
+ "n": 369,
+ "total_usd": 106.59,
+ "by_day": {
+  "2026-10-16": 28.09,
+  "2026-10-17": 36.34,
+  "2026-10-18": 11.87,
+  "2026-10-19": 4.4,
+  "2026-10-21": 15.48,
+  "2026-10-23": 3.62,
+  "2026-11-15": 1.82,
+  "2026-11-16": 4.79,
+  "2026-11-17": 0.18
+ },
+ "by_task": {
+  "footage-times": {
+   "calls": 134,
+   "usd": 21.31,
+   "seconds": 6981
+  },
+  "shots": {
+   "calls": 45,
+   "usd": 20.34,
+   "seconds": 12539
+  },
+  "script": {
+   "calls": 52,
+   "usd": 14.35,
+   "seconds": 5178
+  },
+  "footage-facts": {
+   "calls": 23,
+   "usd": 10.4,
+   "seconds": 7009
+  },
+  "frames": {
+   "calls": 29,
+   "usd": 7.77,
+   "seconds": 1805
+  },
+  "narrate": {
+   "calls": 13,
+   "usd": 7.65,
+   "seconds": 3251
+  },
+  "ground": {
+   "calls": 21,
+   "usd": 5.13,
+   "seconds": 2303
+  },
+  "long-twin": {
+   "calls": 12,
+   "usd": 4.67,
+   "seconds": 1580
+  },
+  "spine": {
+   "calls": 6,
+   "usd": 3.95,
+   "seconds": 1223
+  },
+  "outline-match": {
+   "calls": 5,
+   "usd": 3.14,
+   "seconds": 982
+  },
+  "facts": {
+   "calls": 12,
+   "usd": 2.27,
+   "seconds": 860
+  },
+  "hunt-look": {
+   "calls": 7,
+   "usd": 2.12,
+   "seconds": 1265
+  },
+  "lines": {
+   "calls": 3,
+   "usd": 1.42,
+   "seconds": 533
+  },
+  "broll": {
+   "calls": 1,
+   "usd": 0.67,
+   "seconds": 106
+  },
+  "anchor": {
+   "calls": 1,
+   "usd": 0.62,
+   "seconds": 184
+  },
+  "places": {
+   "calls": 3,
+   "usd": 0.38,
+   "seconds": 19
+  },
+  "background": {
+   "calls": 1,
+   "usd": 0.38,
+   "seconds": 47
+  },
+  "terms": {
+   "calls": 1,
+   "usd": 0.03,
+   "seconds": 7
+  }
+ }
+}

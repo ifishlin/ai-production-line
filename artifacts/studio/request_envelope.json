@@ -1,0 +1,186 @@
+{
+ "_note": "The envelope every model request shares (requests/spec.json), plus the 47 request ids.",
+ "envelope": {
+  "title": "信封：每一份 request 都長一樣",
+  "request": {
+   "desc": "程式先組一個 request 物件（JSON，存檔），再把它排成固定六段的文字送模型。送出去的是文字；物件留著當紀錄和重送的依據。",
+   "fields": [
+    [
+     "id",
+     "request 代號（R2、R3…）＋流水號，例如 R3-b03（第 3 批）"
+    ],
+    [
+     "step",
+     "第幾步"
+    ],
+    [
+     "series / ep",
+     "系列代號、集代號"
+    ],
+    [
+     "name",
+     "這份 request 的名稱（紀錄頁顯示）"
+    ],
+    [
+     "spec_version",
+     "這份規格的版本（改了格式才改）"
+    ],
+    [
+     "to",
+     "送給誰：claude-cli（CLI 模型）、codex、claude（主對話的我）、you（你；表單）"
+    ],
+    [
+     "tools",
+     "CLI 模型能用的工具：Read、WebSearch、WebFetch；空＝不給工具"
+    ],
+    [
+     "batch",
+     "分批時 {k, of, items}；不分批就 null"
+    ],
+    [
+     "inputs",
+     "填進範本的資料，每個 key 註明來源檔和欄位（程式只搬運，不改內容）"
+    ],
+    [
+     "rules",
+     "這一步的規則，一條一句；來源是 pipeline.json 那一步和範本"
+    ],
+    [
+     "result_schema",
+     "回覆 result 要照的格式（下面每個 request 各自定義）"
+    ],
+    [
+     "attempt",
+     "第幾次送（檢查沒過重送 +1；最多 3 次）"
+    ],
+    [
+     "opinion",
+     "多意見時 {to, k, of}：這是第幾份、送給誰（2026-12-03：分鏡可以問多個模型、多次，每份各自一張單）"
+    ]
+   ],
+   "text_sections": [
+    "一、作品與這一步（系列、集、第幾步、要做什麼）",
+    "二、輸入（inputs 逐項列出）",
+    "三、規則（rules 逐條）",
+    "四、不准做的事（共通＋這一步）",
+    "五、回傳格式（信封＋result_schema，附一個最小例子）",
+    "六、只回傳 JSON，不要別的話"
+   ]
+  },
+  "response": {
+   "desc": "模型只能回一個 JSON。信封固定四個欄位，step 專屬的內容放 result。",
+   "fields": [
+    [
+     "request",
+     "照抄 request 的 id"
+    ],
+    [
+     "result",
+     "這一步的產出，格式照 result_schema"
+    ],
+    [
+     "questions",
+     "要問製作人的問題，一條一句；沒有就空陣列。不能把問題寫進 result"
+    ],
+    [
+     "problems",
+     "做不到或輸入有問題的地方（看不清楚、缺頁、清單矛盾），一條一句；沒有就空陣列"
+    ]
+   ],
+   "example": {
+    "request": "R3-b01",
+    "result": {},
+    "questions": [],
+    "problems": []
+   }
+  },
+  "common_rules": [
+   "只用 request 裡給的輸入；不用自己的記憶補充（除非那一步明講可以上網）。",
+   "不准加 request 沒要的東西：版本說明、修改紀錄、標記、秒數估算、附註、建議、待決定事項。有話要說放 questions 或 problems。",
+   "編號（知識點 n、旁白 id、段 n）照輸入，不改、不漏、不重排。",
+   "中文一律繁體；角色用代號（HERO、PROF…）；書名、人名、期刊照原文。",
+   "回覆只有一個 JSON，前後不加文字、不加 ``` 圍欄。"
+  ],
+  "record": {
+   "desc": "每一次送出都留四個檔，加 index 一行；檢查沒過的回覆也留著（改名 _failN），不覆蓋。",
+   "files": [
+    "<id>_request.json（request 物件）",
+    "<id>_request.txt（送出去的文字）",
+    "<id>_reply.txt（模型原始回覆）",
+    "<id>_reply.json（解析＋檢查結果：ok、errors、parsed）"
+   ],
+   "index": [
+    "time",
+    "id",
+    "step",
+    "ep",
+    "name",
+    "to",
+    "tools",
+    "attempt",
+    "status（draft／sent／ok／fail／error）",
+    "request_chars",
+    "reply_chars",
+    "checks"
+   ]
+  },
+  "check": {
+   "desc": "回覆回來先過三關，都過才算這份 request 完成；沒過就直接重送同一份（attempt +1，最多 3 次），還不過才停下來說。",
+   "gates": [
+    "① 是合法 JSON，而且有 request／result／questions／problems 四個欄位，request 等於送出的 id",
+    "② result 照 result_schema（必填欄位都在、型別對、列舉值合法）",
+    "③ 這一步自己的檢查（下面每個 request 的 checks）"
+   ],
+   "max_attempts": 3
+  }
+ },
+ "request_ids": [
+  "R1",
+  "R1o",
+  "R2",
+  "R2v",
+  "R2s",
+  "R3",
+  "R3r",
+  "R4",
+  "R5",
+  "R5s",
+  "R6",
+  "R7a",
+  "R7",
+  "R7c",
+  "R8c",
+  "R8",
+  "R9",
+  "R10",
+  "R11",
+  "R12",
+  "R12p",
+  "R13x",
+  "R13a",
+  "R13e",
+  "R13b",
+  "R13c",
+  "R14",
+  "R15",
+  "R16",
+  "R17",
+  "R17p",
+  "R17f",
+  "R17c",
+  "R17g",
+  "R18",
+  "R20",
+  "R22f",
+  "R22",
+  "R23",
+  "R24",
+  "R25",
+  "RV",
+  "R17s",
+  "R17t",
+  "R8s",
+  "R13t",
+  "R13m"
+ ]
+}

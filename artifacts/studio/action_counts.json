@@ -1,0 +1,42 @@
+{
+ "_note": "Counts over studio/data/<series>/EP*/records/actions.jsonl, 2026-12-03 to 2026-12-22",
+ "episodes": 15,
+ "records": 40602,
+ "per_episode": {
+  "EP1": 7567,
+  "EP10": 578,
+  "EP11": 483,
+  "EP12": 370,
+  "EP13": 397,
+  "EP14": 379,
+  "EP15": 375,
+  "EP2": 2936,
+  "EP3": 12334,
+  "EP4": 9581,
+  "EP5": 3953,
+  "EP6": 478,
+  "EP7": 382,
+  "EP8": 338,
+  "EP9": 451
+ },
+ "by_kind": {
+  "cell": 12199,
+  "request": 5804,
+  "action": 4436,
+  "voice": 4237,
+  "sfx": 3195,
+  "reply": 2770,
+  "override": 2173,
+  "image": 1296,
+  "round": 1127,
+  "go": 1022,
+  "check": 1006,
+  "pick": 800,
+  "render": 260,
+  "bundle": 165,
+  "map": 48,
+  "version": 35,
+  "effect": 18,
+  "import": 11
+ }
+}
