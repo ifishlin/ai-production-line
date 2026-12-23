@@ -32,7 +32,7 @@ The same five habits run through all three. Each came from a failure, and each c
 
 ## Run something
 
-Everything uses the Python standard library and no model. `agent-handoff` can also do a live run against a local Ollama; its tests do not need one.
+Everything uses the Python standard library (3.10 or newer) and no model. `agent-handoff` can also do a live run against a local Ollama; its tests do not need one.
 
 ```bash
 cd runnable/localization-gate && python3 run_demo.py        # the real localization tools, end to end, on a 5-line episode
