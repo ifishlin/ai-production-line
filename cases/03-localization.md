@@ -12,6 +12,8 @@
 | Structural validation | 0 errors, 1 warning | 0 errors, 16 warnings |
 | Delivery gate | 15 / 15 PASS | 15 / 15 PASS |
 
+**Run it:** [`runnable/localization-gate`](../runnable/localization-gate) runs these same tools end to end on a five-line demo episode, and shows the gate refusing a skipped review and a late edit.
+
 Reports as produced: [`gate_report_ep1.md`](../artifacts/localization/gate_report_ep1.md), [`gate_report_ep2.md`](../artifacts/localization/gate_report_ep2.md), [`validation_report_ep2.md`](../artifacts/localization/validation_report_ep2.md). Two review rows with every field: [`review_rows_sample.csv`](../artifacts/localization/review_rows_sample.csv).
 
 ## How a line is translated

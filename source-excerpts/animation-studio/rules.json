@@ -1,0 +1,673 @@
+{
+ "_doc": "每一步「模型／人可以做什麼、不可以做什麼」（2026-12-03 使用者：規則要住在系統裡，不住在記憶和 CLAUDE.md 裡）。網頁那一步顯示 may／must_not；request 文字第四段自動附 must_not；checks.py 的 rule 檢查讀 params。needs_go＝要使用者明確說「送／開始」才能動（送 request、動 Flow）。改規則只改這份。",
+ "common_must_not": [
+  "不准繞過 studio 直接改工作區的檔（storyboard.json、picks.json、sfx.json…）；所有寫入走網頁或 studio/cli.py，每筆都有紀錄。",
+  "沒有這一步的 request（送模型的、你填的、程式留的都算）不能把這一步標成完成。",
+  "送 request、動 Flow、啟動 flowbot 都要使用者明確說「送／開始」；「要怎麼畫」「請他們做」不是授權。",
+  "檢查沒過就直接重送同一份 request（attempt +1），最多 max_attempts 次；不准自己改模型的回覆。",
+  "不准自己改規則、改流程；要改先討論，改了寫進 rules.json／pipeline.json，不寫在對話或記憶裡。",
+  "產出只放這一步規定的欄位；版本說明、建議、待決定事項放 questions／problems，不放進產出。"
+ ],
+ "steps": {
+  "1": {
+   "may": [
+    "你選章、在 Flow 開專案、填網址。"
+   ],
+   "must_not": [],
+   "params": {}
+  },
+  "2": {
+   "may": [
+    "CLI 模型照範本列知識點；Claude 每批抽 2 點開照片核對。"
+   ],
+   "must_not": [
+    "不判斷對錯、不上網、不用自己的知識補。"
+   ],
+   "params": {
+    "spot_per_batch": 2
+   }
+  },
+  "3": {
+   "may": [
+    "CLI 模型查出處、判定四級；Claude 覆核有爭議／有誤的每點，定可以用／不能用。"
+   ],
+   "must_not": [
+    "維基不能當唯一出處；每點最多 3 次搜尋。"
+   ],
+   "params": {
+    "max_search": 3,
+    "batch": 8
+   }
+  },
+  "4": {
+   "may": [
+    "照固定清單想故事需要、書上沒講的知識；只列問題。"
+   ],
+   "must_not": [
+    "不查、不判斷；查核清單以外不另外找題材。"
+   ],
+   "params": {}
+  },
+  "5": {
+   "may": [
+    "跟第 3 步同一套。"
+   ],
+   "must_not": [],
+   "params": {
+    "batch": 8
+   }
+  },
+  "6": {
+   "may": [
+    "預設沿用系列設定；要改就改 settings.json 並記版本。"
+   ],
+   "must_not": [
+    "不在這一集偷改系列設定。"
+   ],
+   "params": {}
+  },
+  "7": {
+   "may": [
+    "你給點子或說不給；Claude 提講解題目；要求清單每條附出處；你確認後才送模型寫大綱。"
+   ],
+   "must_not": [
+    "不在對話裡手寫大綱；大綱一律走 request。",
+    "不用判定不能用的知識點。"
+   ],
+   "needs_go": true,
+   "params": {}
+  },
+  "8": {
+   "may": [
+    "劇本只有旁白＋每段角色／道具名字；一句一個 id；停頓加（停）。",
+    "第 8 步做完時，程式從劇本的分場產生分場表（breakdown.json），檢查一場的定義和名字（原第 10 步，2026-12-07 併入）。",
+    "一句旁白不要太短：13 個字以下的短句併進前一句或後一句（看哪邊語意接得順）；靠停頓做笑點的短句（例如「哈啾！」）併進前一句、句尾加（停）。理由：句子太短，畫面一直換頁（2026-12-08 使用者）。",
+    "角色和道具清單（R8c）先從大綱列出來，寫劇本（R8）只能從清單挑；劇本回來先審查（RV）再採用。",
+    "審查不拿「13 字以下」這條擋整份劇本：短句留到第 9 步由程式檢查、只重送那幾句加長（2026-12-09）。"
+   ],
+   "must_not": [
+    "不寫動作描述；角色沒台詞。",
+    "旁白不照念原文，用自己的話。",
+    "旁白不用破折號（——）：要停頓用逗號、句號或（停）。理由：配音模型拿到破折號怎麼念沒有把握（2026-12-18 使用者定）。"
+   ],
+   "params": {
+    "line_id": "^\\d+-\\d{2}[a-z]?$",
+    "review_skip": [
+     "13 個字以下"
+    ]
+   }
+  },
+  "9": {
+   "may": [
+    "模型順稿；一句對一句。",
+    "字數跟原句差超過 max_len_ratio 的句子，只重送那幾句（最多 2 次）。",
+    "程式檢查（字數差太多、去掉標點 14 字以下、（停）以外的括號標記、英制單位）沒過的句子只重送那幾句、附上每句哪裡不對，最多 2 次；還不過記進問題清單。短句用加長處理，不併句（2026-12-09 使用者：不能一直整份重送碰運氣）。"
+   ],
+   "must_not": [
+    "不合併、不拆句、不增減；知識點不能變。",
+    "旁白不用破折號（——）：要停頓用逗號、句號或（停）。理由：配音模型拿到破折號怎麼念沒有把握（2026-12-18 使用者定）。"
+   ],
+   "params": {
+    "max_len_ratio": 0.6,
+    "min_len": 14,
+    "marks_allowed": [
+     "（停）"
+    ],
+    "forbidden_units": [
+     "英尺",
+     "英里",
+     "英寸",
+     "英吋",
+     "磅",
+     "華氏",
+     "碼"
+    ]
+   }
+  },
+  "10": {
+   "may": [
+    "2026-12-07 起併進第 8 步：第 8 步做完時程式把劇本的分場轉成分場表；這一步編號保留、自動跳過。"
+   ],
+   "must_not": [
+    "出場角色、道具只寫名字：不准加狀態、括號說明、形容詞。",
+    "一格一張圖只看拍攝清單；不准在第 10 步以外拆格。"
+   ],
+   "params": {
+    "forbidden_in_names": [
+     "（",
+     "(",
+     "的",
+     "著",
+     "正在"
+    ]
+   }
+  },
+  "11": {
+   "may": [
+    "CLI 模型畫場景地圖（R11，一個地點一份）；同一個地點不同時段的地圖，格子由程式從第一張複製，只改時間和太陽（auto.sun_by_time）。"
+   ],
+   "must_not": [
+    "地圖不拿來算距離；只決定鏡頭裡出現什麼。"
+   ],
+   "params": {}
+  },
+  "12": {
+   "may": [
+    "CLI 模型寫名冊和設定圖清單（R12）→ 程式查完整性 → 審查（RV）→ 存成 names.json；使用者說「開始」→ flowbot 每張畫 4 張 → CLI 模型看圖四選一（R12p），四張都不過重畫一次 → 程式存檔、寫圖旁資料、拼比例圖、上傳。"
+   ],
+   "must_not": [
+    "HERO 和博士皮膚純白、不設定種族；其他人物的膚色照史實（2026-12-07 使用者）。",
+    "恐龍顏色要真實：大地色、背深肚淺，不畫鮮豔花紋。"
+   ],
+   "needs_go": true,
+   "params": {},
+   "must": [
+    "名冊（names.json）是第 12、13、15 步共用的唯一清單：畫面上會出現的每一樣東西一筆，每一場照哪張圖或不畫設定圖（look＋why）。",
+    "每張新參考圖挑好就 finish：存檔（檔名＝id）、寫圖旁邊的 .desc.json（contents 照挑中的圖填）、更新 refs.json；比例圖 PAIR2_ 用 pair 拼；上傳要使用者說「開始」。",
+    "R12 規則只寫通用判斷方法，不放本系列例子。"
+   ]
+  },
+  "13": {
+   "may": [
+    "一場跑一次 run_storyboard：送 v6zh → v6dzh → 合併；HERO＋大恐龍同框另加遠一級 W；W 只給恐龍（TREX、TEEN、ANKY），沒有恐龍的集不加 W（2026-12-07 使用者）。",
+    "一句旁白只放進一格，不能拆開，也不能放進兩格。一句旁白要配不只一個畫面時，可以加沒有旁白的格子（silent＝true、narration 留空；剪輯時大約 2 秒、配音效），只用在衝刺、驚嚇、定格這類動作瞬間；要接在有旁白的格子後面（一場第一張不能是），一場最多 2 張（2026-12-08 使用者，第 16 場試過）。",
+    "畫面沒變、人物沒換動作，連著的幾句旁白就留在同一格；只有畫面換了、動作換了才開新的一格（2026-12-17 使用者：EP3 一句一格 208 格太多）。",
+    "每場固定跑兩輪：base（R13a）、independent（R13b），程式合併；每一輪都審查（RV）。"
+   ],
+   "must_not": [
+    "不給 v6dzh 拍法；不准在對話裡手寫分鏡。",
+    "prompt 不寫任何東西佔畫面多少（角色、物件都不行，「佔畫面大半」「佔滿畫面」也不行）；大小靠景別、相機距離和局部入鏡。禁用樣式用第 15 步的 forbidden_patterns。"
+   ],
+   "needs_go": false,
+   "params": {
+    "big_dinos": [
+     "TREX",
+     "TEEN",
+     "ANKY"
+    ],
+    "wider_from": [
+     "CU",
+     "MCU",
+     "MS",
+     "MLS",
+     "FS",
+     "LS",
+     "WS",
+     "VLS"
+    ],
+    "round_types": {
+     "base": {
+      "name": "第一次拆鏡頭",
+      "rid": "R13a",
+      "keep": "all",
+      "prior": "none",
+      "must_differ": false
+     },
+     "independent": {
+      "name": "另外獨立拆一版（只給旁白和張數）",
+      "rid": "R13b",
+      "keep": "differs_from_group",
+      "prior": "narration_only",
+      "must_differ": false
+     },
+     "improve": {
+      "name": "看過這組所有版本，再畫一個更好的",
+      "rid": "R13c",
+      "keep": "unless_no_better",
+      "prior": "group_versions",
+      "must_differ": true
+     }
+    },
+    "suffix_order": [
+     "d",
+     "x",
+     "y",
+     "z",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "j"
+    ],
+    "enums": {
+     "shot_size": [
+      "EWS",
+      "WS",
+      "FS",
+      "MLS",
+      "MS",
+      "MCU",
+      "CU",
+      "ECU"
+     ],
+     "azimuth": [
+      "front",
+      "front34",
+      "side",
+      "back34",
+      "back"
+     ],
+     "angle": [
+      "eye",
+      "low",
+      "high",
+      "top",
+      "aerial"
+     ],
+     "screen_direction": [
+      "left",
+      "right",
+      "toward",
+      "away",
+      "off_left",
+      "off_right",
+      "off_up",
+      "off_down"
+     ],
+     "subject_kind": [
+      "人",
+      "物"
+     ]
+    },
+    "camera_sentences": {
+     "_doc": "2026-12-11 使用者：固定句由程式照欄位接，不叫模型抄。{S}＝主體、{P}＝ECU 局部。句子是 11 月實測過的中文版（方位句把場景名詞換成主體）。",
+     "shot_size": {
+      "EWS": "景別：Extreme Wide Shot (EWS)。{S} 在畫面裡非常小；環境是主體。",
+      "WS": "景別：Wide Shot (WS)。{S} 全身清楚可見，四周還有很多環境。",
+      "FS": "景別：Full Shot (FS)。{S} 從頭到腳整個剛好放進畫面。",
+      "MLS": "景別：Medium Long Shot (MLS)。{S} 從膝蓋以上入鏡；畫面下緣在膝蓋。",
+      "MS": "景別：Medium Shot (MS)。{S} 從腰部以上入鏡；畫面下緣在腰。",
+      "MCU": "景別：Medium Close-up (MCU)。{S} 從胸口以上入鏡；畫面下緣在胸口。",
+      "CU": "景別：Close-up (CU)。{S} 的臉填滿畫面的大部分。",
+      "ECU": "景別：Extreme Close-up (ECU)。畫面裡只有 {S} 的{P}，佔滿整個畫面。"
+     },
+     "azimuth": {
+      "front": "鏡頭方向：正面。鏡頭在 {S} 的正前方，面對著 {S}。",
+      "front34": "鏡頭方向：前方四分之三側面。鏡頭在 {S} 前方、偏一側，所以看得到 {S} 的臉和身體的一側。",
+      "side": "鏡頭方向：正側面。鏡頭在 {S} 的正側邊，正好從側面看 {S}。",
+      "back34": "鏡頭方向：後方四分之三側面。鏡頭在 {S} 後方、偏一側，從背後偏一側看 {S}。",
+      "back": "鏡頭方向：正背面。鏡頭在 {S} 的正後方，朝 {S} 面對的方向看，看到 {S} 的背。"
+     },
+     "angle": {
+      "eye": "鏡頭角度：Eye-level（平視）：鏡頭在 {S} 眼睛的高度，平平地往前看。",
+      "low": "Extreme low-angle shot（極低角度）：鏡頭貼近地面，往上看 {S} 的全身。",
+      "high": "鏡頭角度：High angle（高角度）：鏡頭在 {S} 的上方高處，往下看 {S}。",
+      "top": "鏡頭角度：Top-down shot（正上方俯拍，也叫 overhead shot）：鏡頭在 {S} 正上方，垂直往下看。",
+      "aerial": "鏡頭角度：Aerial shot（空拍）：鏡頭在高空，往下看一大片土地。"
+     },
+     "fallback": {
+      "shot_size": {
+       "CU": [
+        "MCU",
+        "想要 CU：prompt 用 MCU 的句子，剪輯時推近"
+       ]
+      },
+      "angle": {
+       "top": [
+        "high",
+        "想要 top：prompt 用 high 的句子（Flow 畫不出正上方）"
+       ]
+      }
+     },
+     "azimuth_tolerance": 1,
+     "object": {
+      "_doc": "2026-12-12 使用者：subject_kind＝物（東西、地點）用這一套；這裡沒有的照拍人那套。還沒在 Flow 實測。",
+      "shot_size": {
+       "WS": "景別：Wide Shot (WS)。{S} 整個清楚可見，四周還有很多環境。",
+       "FS": "景別：Full Shot (FS)。{S} 整個剛好放進畫面。",
+       "MLS": "景別：Medium Long Shot (MLS)。{S} 幾乎整個入鏡，只切掉最下面一小段。",
+       "MS": "景別：Medium Shot (MS)。{S} 的上半部入鏡，下半部切在畫面外。",
+       "MCU": "景別：Medium Close-up (MCU)。{S} 上面的一部分填滿畫面的大部分。"
+      },
+      "azimuth": {
+       "front34": "鏡頭方向：前方四分之三側面。鏡頭在 {S} 前方、偏一側，看得到 {S} 的正面和一側。",
+       "back": "鏡頭方向：正背面。鏡頭在 {S} 的正後方，看到 {S} 的背面。"
+      },
+      "angle": {
+       "eye": "鏡頭角度：Eye-level（平視）：鏡頭跟 {S} 差不多高，平平地看過去。",
+       "low": "Extreme low-angle shot（極低角度）：鏡頭貼近地面，往上看 {S}。"
+      }
+     }
+    },
+    "review_skip": [
+     "不給 v6dzh 拍法",
+     "大小靠景別、相機距離和局部入鏡"
+    ]
+   },
+   "must": [
+    "先分科普場和非科普場，才拆分鏡：第 13 步一開始先跑 R13x（科普場和科普句），存成 explain.json；科普場（解說）第一輪用 R13e，其他場用 R13a。沒有 R13x 的結果不准拆分鏡（2026-12-17 使用者定）。"
+   ]
+  },
+  "14": {
+   "may": [
+    "程式檢查：每句旁白一字不差配到格、缺 W 的補。"
+   ],
+   "must_not": [
+    "不過就直接重送那一份，最多 2 次，不問使用者；不准自己改回覆。"
+   ],
+   "params": {
+    "max_resend": 2
+   }
+  },
+  "15": {
+   "may": [
+    "CLI 模型只寫每格的背景句（R15）；每格附哪幾張參考圖由程式照名冊決定（studio/steps/attach.py）：出場的名字 → 名冊那一場的圖；這一場的地點圖（特寫不附；實驗室牆面照地圖射線算）；HERO 表情圖；HERO 跟有比例圖的名字同框 → 比例圖＋比例句。",
+    "程式組 prompt（順序照 params.prompt_tail.order）。"
+   ],
+   "must_not": [
+    "prompt 不描述角色外觀（看參考圖）；會變的狀態（帽子、泥巴、相機裂）一定要寫。",
+    "不寫東南西北（連「西牆」「北側」都不行，牆用名字：黑板那面牆、大門那面牆）；背景句要寫地圖上的相對關係。",
+    "背景句不寫鏡頭在哪、對著哪、往哪看（第 13 步已經寫了）；只寫畫面裡看得到什麼。",
+    "不寫泥巴紋路、泥脊、反光。",
+    "不寫任何東西佔畫面多少（「佔畫面 N percent」「佔畫面大半」「佔滿畫面」都不行）。",
+    "不附環境圖 ENV_*；天空照片用 REF_SKYC。",
+    "失敗就整段重寫，不東改一點西改一點。",
+    "每格附的參考圖不由模型挑、不由人挑。"
+   ],
+   "params": {
+    "allowed_english": "^([A-Z][A-Z0-9_]{1,}|REF_[A-Za-z0-9_]+|PAIR\\d*_[A-Za-z0-9_]+|jpg|png|Shot|shot|Eye|eye|level|Level|Wide|wide|Medium|medium|Close|close|Up|up|Extreme|extreme|High|high|Low|low|Full|full|Long|long|Aerial|aerial|angle|Angle|Establishing|Over|Shoulder|Dutch|Bird|Worm|Point|View|Two|Insert|Cutaway|Reverse|d|T|O|S)$",
+    "scale_ref_prefix": "PAIR2_",
+    "big_dinos": [
+     "TREX",
+     "TEEN",
+     "ANKY"
+    ],
+    "prompt_tail": {
+     "skin": "{who} 的臉和手是純紙白色。",
+     "skin_who": [
+      "HERO",
+      "PROF"
+     ],
+     "skin_and": " 和 ",
+     "with_refs": "16:9。角色的長相、顏色和細節密度完全照附上的設定圖。{style}畫面裡任何地方都不能有文字。",
+     "no_refs": "16:9。{style}畫面裡任何地方都不能有文字。",
+     "strip_from_sb": [
+      "16:9，生成 1 張圖。",
+      "完全照附上的角色設定圖的畫風：扁平 2D 卡通、粗黑輪廓、平塗色塊。",
+      "畫面裡任何地方都不能有文字。"
+     ],
+     "order": [
+      "refs_zh",
+      "prompt_zh_sb",
+      "bg_zh",
+      "skin",
+      "scale_zh",
+      "tail"
+     ],
+     "style": "畫風：2D 卡通插畫。每個形狀都有一圈粗細一致的黑色輪廓線；顏色用平塗色塊，一個區域一個顏色，不用漸層、不用寫實光影、不用照片質感。細節密度：畫面每一塊地方都要有具體的形狀和東西，整張圖不能有任何一片只塗一個顏色的空白區域。背景要畫完整：戶外的地面要有起伏和明暗兩層色，草地畫出一叢一叢的草，遠處的景物都要有輪廓線，天空要有雲；室內的牆面、地板、家具都要畫出形狀和邊線。人物和動物的身體分成深淺兩三層色塊，衣服、毛皮的邊緣畫出形狀，臉上的五官都要畫清楚。",
+     "_doc": "2026-12-08 使用者：畫風描述不夠精準（EP3-09-08d 背景整片單色、09-07x 又太細），改成通用的精細度＋風格描述 style，所有格子都套用；with_refs／no_refs 是範本，{style} 由 style 填入（畫風句只存 style 這一份，2026-12-09）。 2026-12-08 使用者：參考圖要寫清楚誰照哪張——refs_zh 放最前面：「附上的參考圖：REF_X：（refs.json 那張的 prompt_zh）；…。」，說明由人寫在 refs.json，程式只接字。 2026-12-09：refs_zh 改成程式照這格 cast 對每張圖的 contents 只寫出場的那幾樣（refs_one／refs_pick）；對不到的寫整句 desc；PAIR2_ 一律整句（refs_whole_prefix）。",
+     "refs_intro": "附上的參考圖：",
+     "refs_sep": "；",
+     "refs_end": "。",
+     "refs_one": "{id}：這格的 {name} 照這張畫（{look}）",
+     "refs_pick_head": "{id}：這格的 ",
+     "refs_pick": "{name} 照圖裡{look}的那個畫",
+     "refs_pick_sep": "，",
+     "refs_whole_prefix": [
+      "PAIR2_"
+     ]
+    },
+    "forbidden_patterns": [
+     "percent",
+     "％",
+     "佔(畫面|滿畫面|滿大半|大半)",
+     "泥脊",
+     "泥巴紋",
+     "反光",
+     "[東西南北](邊|牆|側|方|面|端)",
+     "it is big",
+     "touch trunk"
+    ],
+    "bg_camera_pattern": "(^|[。；！？\\s])鏡頭",
+    "_doc": "forbidden_patterns 是樣式（re.search），第 13 步（c_round）和第 15 步（c_R15、prompt_no_forbidden）共用同一份（2026-12-08 使用者：禁用字要在寫字那一步就查）。 ECU 的固定句「佔滿整個畫面」是實測過的，不算禁字。 每格規則只有一份：studio/steps/cellrules.py（request 檢查和檢查點共用）。scale_pair_with＝要附 C 版比例圖的大動物（big_dinos 只管「要多畫遠一級」）。",
+    "scale_pair_with": [
+     "TREX",
+     "TEEN",
+     "ANKY",
+     "MAMMOTH"
+    ]
+   },
+   "must": [
+    "組 prompt 時每張附的參考圖都接一段，放最前面：contents 有這格出場的名字就只寫那幾樣（這格的 X 照圖裡（特徵）的那個畫），對不到的寫整句 desc；比例圖 PAIR2_ 一律整句。圖重畫或換檔資料就作廢，要重寫那一張。畫錯了查到是資料的問題，只改那一張（2026-12-08 使用者）。"
+   ]
+  },
+  "16": {
+   "may": [
+    "使用者說「開始」後：先把這集要附、還沒上傳的參考圖傳上去，再一場一場畫完；被擋掉的格重試一次，再不行記進問題清單。也可以匯出工作包拿去另一台畫。"
+   ],
+   "must_not": [
+    "沒有使用者說「開始」不准啟動 flowbot。",
+    "被擋就停，滑鼠要像人手。",
+    "畫錯不准怪模型：先查自己的 prompt、參考圖、設定。"
+   ],
+   "needs_go": true,
+   "params": {}
+  },
+  "17": {
+   "may": [
+    "CLI 模型看圖挑圖（R17p，一場一份，每一組挑一張；同一組沒挑中的版本移除）→ 挑中的放大 2K → 配音（Mac Studio GPT-SoVITS）→ 壓粗剪、放桌面 → 停下來等使用者看。",
+    "精修（挑圖後、放大前）：使用者原話 → Claude 指揮 Codex 改（一格一份、一次一件事、從 1K 原圖改；一致性＝指定基準格照它改）→ 結果當同一格新候選 → 使用者同意才換成選用。細分類（天空照一張、背景照一張…）還沒定義。",
+    "環境一致性（挑圖後、精修前）：一場挑中的圖全部附給 Codex，問畫面裡／畫面之間景物、地面、天空哪裡不一致、怎麼改（只問不改圖，R17c）；要修哪些由使用者決定，再走精修。",
+    "整場修（試驗，2026-12-04）：一場挑中的圖全部附給 Codex，天空、地面各給一張使用者選的基調、影子說陽光在 HERO 後方，三件事一份一起改（R17g）；交回來的圖當各格新候選，使用者挑了才換入。"
+   ],
+   "must_not": [
+    "不沿用舊圖，舊圖只當構圖參考。",
+    "尺寸不對只用露一部分或拉遠補救，不用 Flow 修改。",
+    "比例不用公式，跟比例圖並排目視。",
+    "「有成功」不是叫我採用；使用者沒選＝整格重畫。"
+   ],
+   "params": {}
+  },
+  "18": {
+   "may": [
+    "你寫意見；Claude 照意見重開那一步（開新一輪，舊版留快照）。"
+   ],
+   "must_not": [
+    "定版後不回頭改資料；要改只能從這一步開新一輪。"
+   ],
+   "params": {}
+  },
+  "19": {
+   "may": [],
+   "must_not": [],
+   "params": {}
+  },
+  "20": {
+   "may": [
+    "每格的 cue：名稱、英文描述（給 ElevenLabs）、層、循環、長度、起點、音量；生候選、挑一個。"
+   ],
+   "must_not": [
+    "音效「盡量」不是硬性；不准把盡量改成硬性。",
+    "實驗室和 HERO 房間不放底噪（環境音）：這兩個室內場景的格不列環境層的 cue（2026-12-18 使用者定）。",
+    "環境音的音量不每格手調：程式照旁白音量算，一般的比旁白小 28 dB；劇情需要的（params.amb_dramatic 名單）由 gain 決定，但最大只能到比旁白小 21 dB、最小比旁白小 28 dB；室內的（params.amb_indoor 名單，例如山洞）比旁白小 34 dB（2026-12-21 使用者選 B；同日使用者：整體環境音還是太大聲，全部一起再降 6 dB）。",
+    "事件音（環境音以外的音效）不可以比旁白大聲：平均比旁白小 params.event_below_narr_db（3 dB），峰值不超過 params.event_peak_db（−6 dB），不每格手調（2026-12-22 使用者：「這幾個聲音都太吵了 尤其是倒帶 頭都痛了」）。"
+   ],
+   "params": {
+    "narr_ref_db": -17.5,
+    "amb_below_narr_db": 28,
+    "amb_dramatic_below_narr_db": 21,
+    "amb_dramatic": [
+     "amb_forest_fire"
+    ],
+    "amb_indoor_below_narr_db": 34,
+    "amb_indoor": [
+     "amb_cave",
+     "amb_fire_cave"
+    ],
+    "event_below_narr_db": 3,
+    "event_peak_db": -6
+   }
+  },
+  "21": {
+   "may": [],
+   "must_not": [],
+   "params": {}
+  },
+  "22": {
+   "may": [
+    "每格設運鏡（可以 still）；壓成片。"
+   ],
+   "must_not": [],
+   "params": {
+    "fx_catalog": {
+     "shake": {
+      "name": "震動",
+      "what": "整個畫面晃動",
+      "params": {
+       "kind": {
+        "hit": "晃一下就停（撞擊、踩地、爆炸那一下）",
+        "rumble": "持續晃（地震、大群動物跑過、音爆傳來）"
+       },
+       "strength": {
+        "light": "輕",
+        "medium": "中",
+        "strong": "強"
+       }
+      },
+      "px": {
+       "light": 6,
+       "medium": 14,
+       "strong": 26
+      },
+      "type": "fx"
+     },
+     "zoom_in": {
+      "name": "慢慢推近",
+      "type": "move",
+      "what": "整格慢慢推近（最多放大 1.3 倍）：緊張、情緒累積的那一刻",
+      "params": {}
+     },
+     "zoom_out": {
+      "name": "拉遠",
+      "type": "move",
+      "what": "從放大 1.3 倍慢慢拉回全圖：先看局部、再揭露全貌",
+      "params": {}
+     },
+     "pan": {
+      "name": "平移",
+      "type": "move",
+      "what": "放大 1.2 倍、整格往一邊平移：左右並排比較的插圖，跟著旁白掃過去",
+      "params": {
+       "dir": {
+        "left": "往左",
+        "right": "往右"
+       }
+      }
+     },
+     "zoom_to": {
+      "name": "推近到一點",
+      "type": "move",
+      "what": "慢慢推近到畫面裡的某一點（最多 1.3 倍）：旁白講到畫面裡某個小東西，帶觀眾去看",
+      "params": {},
+      "target": "[x, y]，0～1，畫面左上是 [0, 0]；照畫面描述寫的位置估（例：「畫面中央偏右」約 [0.65, 0.5]）"
+     }
+    },
+    "fx_doc": "2026-12-17 使用者：運鏡特效先只要震動，將來可以擴充；加效果＝在 fx_catalog 加一項＋render.py 寫那個效果的壓法，request 不用改。px 是 1280 寬畫面上的位移像素。",
+    "move_zoom_max": 1.3,
+    "zoom_out_hold": 1.0,
+    "zoom_out_hold_doc": "2026-12-20 使用者：zoom out 在整張圖都出現後要多停 1 秒（這格長 1 秒，環境音跟著延長）"
+   }
+  },
+  "23": {
+   "may": [
+    "你看成片、按確認；有意見回第 18 步。"
+   ],
+   "must_not": [],
+   "params": {}
+  },
+  "24": {
+   "may": [
+    "封面、標題、說明欄，做完給你看。"
+   ],
+   "must_not": [
+    "海報以外不能有字。"
+   ],
+   "params": {}
+  },
+  "25": {
+   "may": [
+    "模型改寫英文旁白（request）；Claude 配音、重組；英文封面和說明給你看。"
+   ],
+   "must_not": [
+    "只換旁白和在地化細節，角色不變。"
+   ],
+   "params": {}
+  }
+ },
+ "auto": {
+  "_doc": "大綱確認之後一路到粗剪（2026-12-09 使用者定）：第 8～17 步由 studio/run.py 往前跑，使用者只在 Flow 關卡說「開始」、最後看粗剪。",
+  "from_step": 8,
+  "to_step": 17,
+  "free_send": {
+   "from_step": 8,
+   "to": [
+    "claude-cli"
+   ]
+  },
+  "review": {
+   "R8": false,
+   "R11": false,
+   "R12": false,
+   "R13a": false,
+   "R13b": false,
+   "R15": false,
+   "R13x": false
+  },
+  "max_review_resend": 2,
+  "flow_gates": [
+   12,
+   16
+  ],
+  "storyboard_rounds": [
+   "base",
+   "independent"
+  ],
+  "sun_by_time": {
+   "早上": "東",
+   "上午": "東南",
+   "中午": "南",
+   "下午": "西南",
+   "傍晚": "西",
+   "黃昏": "西",
+   "晚上": "",
+   "深夜": ""
+  },
+  "voice_provider": "studio-gsv",
+  "ref_redraw": 1,
+  "cell_redraw": 1,
+  "no_location_ref_sizes": [
+   "CU",
+   "ECU"
+  ],
+  "scale_sentence": "{a} 和 {b} 的大小比例照附上的 {id}.jpg。",
+  "hero": "HERO",
+  "hero_height_m": 1.72,
+  "series_pairs": [
+   {
+    "id": "PAIR2_PROF",
+    "a": "HERO",
+    "b": "PROF",
+    "h_b": 1.65
+   }
+  ],
+  "series_pairs_doc": "2026-12-20 使用者：HERO 跟博士同框要附兩人的比例圖，EP3 之後都要補。每集名冊 pairs 沒有的，第 15 步照這裡補（names.pair_of）。",
+  "ref_prompt": {
+   "with_attach": "16:9，生成 1 張圖。附上的設定圖是同一個系列的卡通，完全照它們的畫風：扁平 2D 卡通、粗黑輪廓、平塗色塊、淡米色紙張背景。除了下面指明要有的字以外，畫面上任何地方都不能有文字、數字或標籤。",
+   "no_attach": "16:9，生成 1 張圖。畫風：扁平 2D 卡通、粗黑輪廓、平塗色塊、淡米色紙張背景。除了下面指明要有的字以外，畫面上任何地方都不能有文字、數字或標籤。",
+   "place": "16:9，生成 1 張圖。畫風：扁平 2D 卡通、粗黑輪廓、平塗色塊；整張畫面就是場景本身，畫滿到四邊，不要紙張、外框或白邊。除了下面指明要有的字以外，畫面上任何地方都不能有文字、數字或標籤。"
+  },
+  "parallel_scenes": 34,
+  "science": {
+   "parallel_eps": 3,
+   "parallel_pages": 3,
+   "parallel_batches": 3,
+   "claude_to": "claude-cli",
+   "to_step": 5,
+   "extra_number_block": 100,
+   "_extra_number_block": "書外知識點的編號從書上最大編號的下一個整百加 1 開始（書上 117 點 → 201；最少從 101），不跟書上撞號（2026-12-10：EP6 等 6 集撞號，第 5 步覆核蓋掉書上的判定）。",
+   "_doc": "第 2～5 步往前跑（studio/steps/run_science.py，2026-12-10 使用者：EP6～15 一路做到第 5 步）：幾集同時、每集幾頁／幾批同時；spec 上寫「Claude」做的抽查（R2s）、覆核（R3r）改送 claude_to，檢查點註記由誰做。"
+  },
+  "_parallel_scenes": "第 13 步同時送幾場的分鏡（2026-12-10：一場約 20 分鐘，18 場串著跑要 6 小時；工作區寫入在程式裡排隊）"
+ }
+}

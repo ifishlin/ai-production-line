@@ -17,7 +17,8 @@ a URL or news topic ──▶ [2] video pipeline ──▶ subtitled explainer  
 | Models | Claude CLI, Codex, image and voice models | Claude CLI, local Qwen 7B, faster-whisper | Claude, as 3 separate agents |
 | Size | 111 commits, 25 steps, 47 request types | 481 commits, 8 steps, 80+ modules | 14 tools, 10 prompts, 8 locale rule files |
 | Evidence | 40,602 action records over 15 episodes | 26 gates; 369 priced model calls, US$106.59 | 2 episodes, 413 lines, 2,157 cues, 15/15 gates |
-| Runs here | [`request-check`](runnable/request-check) | [`subtitle-qa`](runnable/subtitle-qa) | [`agent-handoff`](runnable/agent-handoff) |
+| Runs here | [`request-check`](runnable/request-check) | [`subtitle-qa`](runnable/subtitle-qa) | [`localization-gate`](runnable/localization-gate), [`agent-handoff`](runnable/agent-handoff) |
+| Read here | [`source-excerpts/animation-studio`](source-excerpts/animation-studio) | [`source-excerpts/video-pipeline`](source-excerpts/video-pipeline) | the whole toolset, in `localization-gate/skill` |
 
 ## What they have in common
 
@@ -31,13 +32,21 @@ The same five habits run through all three. Each came from a failure, and each c
 
 ## Run something
 
-Each extract uses the Python standard library; `agent-handoff` also wants a local Ollama for the live run, and its tests run without one.
+Everything uses the Python standard library and no model. `agent-handoff` can also do a live run against a local Ollama; its tests do not need one.
 
 ```bash
-cd runnable/request-check  && python3 -m unittest && python3 reqcheck.py reply_bad_shape.txt
-cd runnable/subtitle-qa    && python3 check_subtitles.py examples/captions.json
-cd runnable/agent-handoff  && python3 -m unittest
+cd runnable/localization-gate && python3 run_demo.py        # the real localization tools, end to end, on a 5-line episode
+cd runnable/localization-gate && python3 run_demo.py --break skip-review   # and the gate refusing a skipped step
+cd runnable/request-check     && python3 reqcheck.py reply_bad_shape.txt   # a model reply rejected, with the path of each fault
+cd runnable/subtitle-qa       && python3 check_subtitles.py examples/captions.json
+cd runnable/agent-handoff     && python3 -m unittest
 ```
+
+`localization-gate` is the production toolset itself (12 tools, 10 prompts, 8 locale rule files), with the four model agents replaced by scripted functions so the run is deterministic. The other three are small extracts rewritten to stand alone. Each folder has tests: `python3 -m unittest` inside it.
+
+## Read the source
+
+[`source-excerpts/`](source-excerpts) holds 13 files copied unchanged from the two private projects: the studio's checkpoint, rule, executor and request tables and its reply checker; the video pipeline's gate list, subtitle audit, transcription, release tool, working rules, cost comparison, platform-policy review and local-model test log.
 
 ## Artifacts
 

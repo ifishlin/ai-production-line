@@ -1,0 +1,964 @@
+{
+ "_doc": "每一步的檢查點。kind：auto＝程式查格式／存在（fn 是 checks.py 的函式）；rule＝程式查規則（你罵過的每一條，參數在 rules.json）；manual＝人按（who：you＝使用者、me＝Claude）。stop＝這一步要使用者按「確認」才算過。request_required（預設 true）＝沒有 ok 的 request 不能完成。前一步全部檢查過了，下一步才能開始。writes：工作區裡哪個檔／資料夾屬於第幾步（可以是好幾步，例如知識點檔第 2 步列、第 3 步填判定）；寫入鎖：那幾步都不在進行中就不准寫。",
+ "steps": {
+  "1": {
+   "stop": false,
+   "checks": [
+    {
+     "id": "chapter",
+     "kind": "auto",
+     "fn": "episode_fields",
+     "args": [
+      "chapter",
+      "flow_url"
+     ],
+     "title": "episode.json 填了章節和 Flow 專案網址"
+    }
+   ]
+  },
+  "2": {
+   "stop": false,
+   "checks": [
+    {
+     "id": "facts",
+     "kind": "auto",
+     "fn": "json_list",
+     "args": [
+      "science/book_facts.json",
+      "facts"
+     ],
+     "title": "書上的知識點清單存在、至少一點"
+    },
+    {
+     "id": "spot",
+     "kind": "manual",
+     "who": "me",
+     "title": "Claude 抽查過知識點（每批 2 點對照書頁）"
+    }
+   ]
+  },
+  "3": {
+   "stop": false,
+   "checks": [
+    {
+     "id": "verdict",
+     "kind": "auto",
+     "fn": "facts_verdict",
+     "args": [
+      "science/book_facts.json"
+     ],
+     "title": "每一點都有判定和出處"
+    },
+    {
+     "id": "review",
+     "kind": "manual",
+     "who": "me",
+     "title": "Claude 覆核：有爭議／有誤的每點親自看，每點定可以用／不能用"
+    }
+   ]
+  },
+  "4": {
+   "stop": false,
+   "checks": [
+    {
+     "id": "extra",
+     "kind": "auto",
+     "fn": "json_list",
+     "args": [
+      "science/extra_facts.json",
+      "facts"
+     ],
+     "title": "書外知識清單存在"
+    }
+   ]
+  },
+  "5": {
+   "stop": false,
+   "checks": [
+    {
+     "id": "extra_verdict",
+     "kind": "auto",
+     "fn": "facts_verdict",
+     "args": [
+      "science/extra_facts.json"
+     ],
+     "title": "書外知識每一點都有判定和出處"
+    },
+    {
+     "id": "report",
+     "kind": "auto",
+     "fn": "file_exists",
+     "args": [
+      "science/report_notes.json"
+     ],
+     "title": "A 科普報告的摘要存在"
+    }
+   ]
+  },
+  "6": {
+   "stop": false,
+   "checks": [
+    {
+     "id": "series",
+     "kind": "manual",
+     "who": "me",
+     "title": "系列設定：沿用或已改好"
+    }
+   ]
+  },
+  "7": {
+   "stop": true,
+   "checks": [
+    {
+     "id": "inputs",
+     "kind": "auto",
+     "fn": "file_exists",
+     "args": [
+      "outline_inputs.json"
+     ],
+     "title": "要求清單（outline_inputs.json）存在"
+    },
+    {
+     "id": "outline",
+     "kind": "auto",
+     "fn": "json_list",
+     "args": [
+      "outline.json",
+      "sections"
+     ],
+     "title": "大綱存在、有分段"
+    },
+    {
+     "id": "facts_used",
+     "kind": "auto",
+     "fn": "outline_facts_usable",
+     "args": [],
+     "title": "大綱用到的知識點都是判定可以用的"
+    },
+    {
+     "id": "confirm",
+     "kind": "manual",
+     "who": "you",
+     "title": "你確認大綱"
+    }
+   ]
+  },
+  "8": {
+   "stop": false,
+   "checks": [
+    {
+     "id": "script",
+     "kind": "auto",
+     "fn": "json_list",
+     "args": [
+      "script.json",
+      "scenes"
+     ],
+     "title": "劇本存在、有分場"
+    },
+    {
+     "id": "no_action",
+     "kind": "rule",
+     "fn": "script_no_action",
+     "args": [],
+     "title": "劇本只有旁白和角色／道具名字，沒有動作描述"
+    },
+    {
+     "id": "breakdown",
+     "kind": "auto",
+     "fn": "breakdown_valid",
+     "args": [],
+     "title": "分場表每場有地點、時間、角色"
+    },
+    {
+     "id": "names_only",
+     "kind": "rule",
+     "fn": "breakdown_names_only",
+     "args": [],
+     "title": "出場角色、道具只寫名字（沒有括號、狀態、形容詞）"
+    }
+   ]
+  },
+  "9": {
+   "stop": false,
+   "checks": [
+    {
+     "id": "polish",
+     "kind": "auto",
+     "fn": "polish_complete",
+     "args": [],
+     "title": "每一句旁白都有潤好的版本"
+    }
+   ]
+  },
+  "10": {
+   "stop": false,
+   "merged_into": 8,
+   "builder": "breakdown",
+   "request_required": false,
+   "checks": []
+  },
+  "11": {
+   "stop": false,
+   "checks": [
+    {
+     "id": "maps",
+     "kind": "auto",
+     "fn": "maps_for_locations",
+     "args": [],
+     "title": "每個地點都有地圖，時段跟分場一致"
+    }
+   ]
+  },
+  "12": {
+   "stop": true,
+   "checks": [
+    {
+     "id": "names",
+     "kind": "auto",
+     "fn": "names_complete",
+     "args": [],
+     "title": "名冊完整：劇本每樣東西都在、每一場剛好一張圖或寫明不畫"
+    },
+    {
+     "id": "decided",
+     "kind": "auto",
+     "fn": "refs_decided",
+     "args": [],
+     "title": "名冊要用的每一張參考圖都在清單 refs.json 裡"
+    },
+    {
+     "id": "files",
+     "kind": "auto",
+     "fn": "refs_files_exist",
+     "args": [],
+     "title": "清單裡每一張都有圖檔"
+    },
+    {
+     "id": "meta",
+     "kind": "auto",
+     "fn": "refs_meta_valid",
+     "args": [],
+     "title": "每一張圖旁邊都有資料（.desc.json 的 contents），而且圖沒換過"
+    },
+    {
+     "id": "refs",
+     "kind": "auto",
+     "fn": "refs_uploaded",
+     "args": [],
+     "title": "每一張都已上傳到這集的 Flow 專案"
+    },
+    {
+     "id": "attach",
+     "kind": "auto",
+     "fn": "refs_attachable",
+     "args": [],
+     "title": "每一張都在 flowbot 可以附的名單（verified_<專案>.txt）"
+    }
+   ]
+  },
+  "13": {
+   "stop": false,
+   "checks": [
+    {
+     "id": "replies",
+     "kind": "auto",
+     "fn": "storyboard_scenes",
+     "args": [],
+     "title": "每一場都有分鏡回覆"
+    }
+   ]
+  },
+  "14": {
+   "stop": false,
+   "checks": [
+    {
+     "id": "narr",
+     "kind": "rule",
+     "fn": "narration_coverage",
+     "args": [],
+     "title": "每句旁白至少配到一格，一字不差"
+    },
+    {
+     "id": "wide",
+     "kind": "rule",
+     "fn": "big_dino_wider",
+     "args": [],
+     "title": "HERO＋大恐龍的格有遠一級的 W"
+    }
+   ]
+  },
+  "15": {
+   "stop": false,
+   "checks": [
+    {
+     "id": "prompts",
+     "kind": "auto",
+     "fn": "cells_have_prompt",
+     "args": [],
+     "title": "每格都有中文 prompt 和參考圖"
+    },
+    {
+     "id": "zh_only",
+     "kind": "rule",
+     "fn": "prompt_zh_only",
+     "args": [],
+     "title": "prompt 全中文（只准角色代號、參考圖檔名、景別英文）"
+    },
+    {
+     "id": "no_forbidden",
+     "kind": "rule",
+     "fn": "prompt_no_forbidden",
+     "args": [],
+     "title": "prompt 沒有禁字（比例句、泥巴紋路、方位、英文補丁）"
+    },
+    {
+     "id": "refs_in_list",
+     "kind": "rule",
+     "fn": "refs_in_list",
+     "args": [],
+     "title": "每格附的參考圖都在 refs.json 清單裡"
+    },
+    {
+     "id": "refs_desc",
+     "kind": "rule",
+     "fn": "refs_have_desc",
+     "args": [],
+     "title": "每格附的參考圖都有說明，而且圖沒換過（圖旁邊的 .desc.json）"
+    },
+    {
+     "id": "cast_refs",
+     "kind": "rule",
+     "fn": "cast_refs",
+     "args": [],
+     "title": "每格出場名單的名字都在附的參考圖 contents 裡（程式才接得出「這格的 X 照圖裡…」）"
+    },
+    {
+     "id": "scale_ref",
+     "kind": "rule",
+     "fn": "scale_ref_for_big_dino",
+     "args": [],
+     "title": "HERO＋大恐龍的格附了 C 版比例圖（PAIR2_*）"
+    },
+    {
+     "id": "bg_camera",
+     "kind": "rule",
+     "fn": "bg_no_camera",
+     "args": [],
+     "title": "背景句不寫鏡頭位置／方向（第 13 步已經寫了）"
+    },
+    {
+     "id": "expr_refs",
+     "kind": "rule",
+     "fn": "expr_refs",
+     "args": [],
+     "title": "有表情編號的格附了 HERO_FACE_<編號>（hero_body_ref 的再附 HERO_BODY_）；沒編號不附"
+    },
+    {
+     "id": "lab_walls",
+     "kind": "rule",
+     "fn": "lab_walls",
+     "args": [],
+     "title": "實驗室格的牆面圖（LAB_*）跟程式照地圖算的一樣"
+    },
+    {
+     "id": "attach_same",
+     "kind": "rule",
+     "fn": "attach_same",
+     "args": [],
+     "title": "每格附的參考圖跟程式照名冊算的一樣"
+    }
+   ]
+  },
+  "16": {
+   "stop": false,
+   "checks": [
+    {
+     "id": "drawn",
+     "kind": "auto",
+     "fn": "cells_have_candidates",
+     "args": [],
+     "title": "每格至少有一張候選圖（檔案存在）"
+    },
+    {
+     "id": "refs16",
+     "kind": "auto",
+     "fn": "refs_attachable",
+     "args": [],
+     "title": "每格要附的參考圖都在 flowbot 可以附的名單"
+    }
+   ]
+  },
+  "17": {
+   "stop": true,
+   "checks": [
+    {
+     "id": "picked",
+     "kind": "auto",
+     "fn": "cells_picked",
+     "args": [],
+     "title": "每格都挑了一張"
+    },
+    {
+     "id": "up2k",
+     "kind": "auto",
+     "fn": "picks_upscaled",
+     "args": [],
+     "title": "挑中的圖都放大成 2K 了（挑完按「放大挑中的圖」）"
+    },
+    {
+     "id": "voice",
+     "kind": "auto",
+     "fn": "voice_complete",
+     "args": [],
+     "title": "每格旁白都有配音檔"
+    },
+    {
+     "id": "rough",
+     "kind": "auto",
+     "fn": "render_exists",
+     "args": [
+      "rough"
+     ],
+     "title": "粗剪已壓片"
+    },
+    {
+     "id": "voice_current",
+     "kind": "rule",
+     "fn": "voice_text_current",
+     "args": [],
+     "title": "挑中的配音念的字跟現在的旁白一樣"
+    },
+    {
+     "id": "confirm",
+     "kind": "manual",
+     "who": "you",
+     "title": "你看過粗剪、按確認"
+    }
+   ]
+  },
+  "18": {
+   "stop": true,
+   "checks": [
+    {
+     "id": "confirm",
+     "kind": "manual",
+     "who": "you",
+     "title": "你說粗剪定版"
+    }
+   ]
+  },
+  "19": {
+   "skip": true,
+   "checks": [],
+   "request_required": false
+  },
+  "20": {
+   "stop": false,
+   "checks": [
+    {
+     "id": "cues",
+     "kind": "auto",
+     "fn": "sfx_cues",
+     "args": [],
+     "title": "每一場都有音效清單（可以是空）"
+    },
+    {
+     "id": "files",
+     "kind": "auto",
+     "fn": "sfx_files",
+     "args": [],
+     "title": "清單裡的音效檔都存在"
+    },
+    {
+     "id": "desc_en",
+     "kind": "rule",
+     "fn": "cue_desc_english",
+     "args": [],
+     "title": "音效描述是英文"
+    }
+   ]
+  },
+  "21": {
+   "skip": true,
+   "checks": [],
+   "request_required": false
+  },
+  "22": {
+   "stop": false,
+   "checks": [
+    {
+     "id": "effects",
+     "kind": "auto",
+     "fn": "effects_set",
+     "args": [],
+     "title": "每格都設了運鏡（可以是 still）"
+    },
+    {
+     "id": "final_render",
+     "kind": "auto",
+     "fn": "render_exists",
+     "args": [
+      "final"
+     ],
+     "title": "成片已壓片"
+    },
+    {
+     "id": "sync",
+     "kind": "auto",
+     "fn": "sync_ok",
+     "args": [
+      "final",
+      "cut"
+     ],
+     "title": "成片聲音、字幕、畫面同步（steps/sync_check.py 四項全過）"
+    }
+   ]
+  },
+  "23": {
+   "stop": true,
+   "checks": [
+    {
+     "id": "confirm",
+     "kind": "manual",
+     "who": "you",
+     "title": "你看過成片、按確認"
+    }
+   ]
+  },
+  "24": {
+   "stop": true,
+   "checks": [
+    {
+     "id": "cover",
+     "kind": "auto",
+     "fn": "episode_fields",
+     "args": [
+      "cover",
+      "title",
+      "description"
+     ],
+     "title": "封面、標題、說明欄都填了"
+    },
+    {
+     "id": "confirm",
+     "kind": "manual",
+     "who": "you",
+     "title": "你確認封面、標題、說明欄"
+    }
+   ]
+  },
+  "25": {
+   "stop": true,
+   "checks": [
+    {
+     "id": "en",
+     "kind": "auto",
+     "fn": "narration_en_complete",
+     "args": [],
+     "title": "每格旁白都有英文（採用 R25）"
+    },
+    {
+     "id": "voice_en",
+     "kind": "auto",
+     "fn": "voice_complete",
+     "args": [
+      "en"
+     ],
+     "title": "每格都有英文配音"
+    },
+    {
+     "id": "final_en",
+     "kind": "auto",
+     "fn": "render_exists",
+     "args": [
+      "final_en"
+     ],
+     "title": "英文成片已壓片"
+    },
+    {
+     "id": "sync_en",
+     "kind": "auto",
+     "fn": "sync_ok",
+     "args": [
+      "final_en"
+     ],
+     "title": "英文成片聲音、字幕、畫面同步（steps/sync_check.py 四項全過）"
+    },
+    {
+     "id": "en_release",
+     "kind": "auto",
+     "fn": "en_release",
+     "args": [],
+     "title": "完成必要條件：英文字幕對旁白、多語言字幕放對位置、英文版用英文圖（steps/en_check.py）"
+    },
+    {
+     "id": "fields_en",
+     "kind": "auto",
+     "fn": "episode_fields",
+     "args": [
+      "title_en",
+      "description_en"
+     ],
+     "title": "英文標題、說明欄都填了"
+    },
+    {
+     "id": "confirm",
+     "kind": "manual",
+     "who": "you",
+     "title": "你確認英文封面和說明（成片以 en_release 三項檢查為準，你不再看）"
+    }
+   ]
+  }
+ },
+ "requests": {
+  "_doc": "每一步可以送／留的 request（來自 requests/spec.json）：id、名稱、送給誰、工具、範本（有的話）。",
+  "1": [
+   {
+    "id": "R1",
+    "name": "選章、開 Flow 專案",
+    "to": "you",
+    "tools": "Read"
+   },
+   {
+    "id": "R1o",
+    "name": "章節大綱",
+    "to": "claude-cli",
+    "tools": "Read"
+   }
+  ],
+  "2": [
+   {
+    "id": "R2",
+    "name": "列出書上的知識點",
+    "to": "claude-cli",
+    "tools": "Read",
+    "template": "studio/requests/templates/science/2_list_facts.md"
+   },
+   {
+    "id": "R2v",
+    "name": "逐頁核對知識點",
+    "to": "claude-cli",
+    "tools": "Read",
+    "template": "studio/requests/templates/science/2v_verify_page.md"
+   },
+   {
+    "id": "R2s",
+    "name": "抽查知識點（Claude）",
+    "to": "claude",
+    "tools": "Read"
+   }
+  ],
+  "3": [
+   {
+    "id": "R3",
+    "name": "查核知識點",
+    "to": "claude-cli",
+    "tools": "Read,WebSearch,WebFetch",
+    "template": "studio/requests/templates/science/3_check.md"
+   },
+   {
+    "id": "R3r",
+    "name": "覆核：每點可以用／不能用（Claude）",
+    "to": "claude",
+    "tools": "Read,WebFetch"
+   }
+  ],
+  "4": [
+   {
+    "id": "R4",
+    "name": "想書外知識",
+    "to": "claude-cli",
+    "tools": "Read"
+   }
+  ],
+  "5": [
+   {
+    "id": "R5",
+    "name": "查核書外知識",
+    "to": "claude-cli",
+    "tools": "Read,WebSearch,WebFetch"
+   },
+   {
+    "id": "R5s",
+    "name": "科普報告摘要",
+    "to": "claude-cli",
+    "tools": "Read"
+   }
+  ],
+  "6": [
+   {
+    "id": "R6",
+    "name": "系列設定",
+    "to": "you",
+    "tools": "Read"
+   }
+  ],
+  "7": [
+   {
+    "id": "R7a",
+    "name": "講解題目",
+    "to": "claude-cli",
+    "tools": "Read",
+    "template": "studio/requests/templates/story/7a_topics.md"
+   },
+   {
+    "id": "R7",
+    "name": "大綱",
+    "to": "claude-cli",
+    "tools": "Read",
+    "template": "studio/requests/templates/story/7_outline.md"
+   },
+   {
+    "id": "R7c",
+    "name": "你確認大綱",
+    "to": "you",
+    "tools": "Read"
+   }
+  ],
+  "8": [
+   {
+    "id": "R8c",
+    "name": "角色和道具清單",
+    "to": "claude-cli",
+    "tools": "Read"
+   },
+   {
+    "id": "R8",
+    "name": "劇本：旁白＋分場",
+    "to": "claude-cli",
+    "tools": "Read",
+    "template": "studio/requests/templates/story/8_script.md"
+   }
+  ],
+  "9": [
+   {
+    "id": "R9",
+    "name": "潤旁白",
+    "to": "claude-cli",
+    "tools": "Read"
+   }
+  ],
+  "10": [],
+  "11": [
+   {
+    "id": "R11",
+    "name": "場景地圖",
+    "to": "claude-cli",
+    "tools": "Read"
+   }
+  ],
+  "12": [
+   {
+    "id": "R12",
+    "name": "名冊和設定圖清單",
+    "to": "claude-cli",
+    "tools": "Read"
+   },
+   {
+    "id": "R12p",
+    "name": "設定圖四選一",
+    "to": "claude-cli",
+    "tools": "Read"
+   }
+  ],
+  "13": [
+   {
+    "id": "R13a",
+    "name": "分鏡 v6zh",
+    "to": "claude-cli",
+    "tools": "Read"
+   },
+   {
+    "id": "R13b",
+    "name": "分鏡 v6dzh",
+    "to": "claude-cli",
+    "tools": "Read"
+   },
+   {
+    "id": "R13c",
+    "name": "分鏡 v6xzh（第三路）",
+    "to": "claude-cli",
+    "tools": "Read"
+   }
+  ],
+  "14": [
+   {
+    "id": "R14",
+    "name": "檢查分鏡回覆",
+    "to": "script",
+    "tools": "Read"
+   }
+  ],
+  "15": [
+   {
+    "id": "R15",
+    "name": "背景句",
+    "to": "claude-cli",
+    "tools": "Read"
+   }
+  ],
+  "16": [
+   {
+    "id": "R16",
+    "name": "Flow 畫圖",
+    "to": "script",
+    "tools": "Read"
+   }
+  ],
+  "17": [
+   {
+    "id": "R17p",
+    "name": "挑圖",
+    "to": "claude-cli",
+    "tools": "Read"
+   },
+   {
+    "id": "R17",
+    "name": "挑圖與粗剪計畫",
+    "to": "script",
+    "tools": "Read"
+   },
+   {
+    "id": "R17f",
+    "name": "精修（Codex）",
+    "to": "codex",
+    "tools": ""
+   },
+   {
+    "id": "R17c",
+    "name": "環境一致性（Codex）",
+    "to": "codex",
+    "tools": ""
+   },
+   {
+    "id": "R17g",
+    "name": "整場修（Codex）",
+    "to": "codex",
+    "tools": ""
+   }
+  ],
+  "18": [
+   {
+    "id": "R18",
+    "name": "改版意見",
+    "to": "you",
+    "tools": "Read"
+   }
+  ],
+  "20": [
+   {
+    "id": "R20",
+    "name": "音效清單",
+    "to": "claude-cli",
+    "tools": "Read"
+   }
+  ],
+  "22": [
+   {
+    "id": "R22",
+    "name": "運鏡與成片",
+    "to": "script",
+    "tools": "Read"
+   }
+  ],
+  "23": [
+   {
+    "id": "R23",
+    "name": "看成片",
+    "to": "you",
+    "tools": "Read"
+   }
+  ],
+  "24": [
+   {
+    "id": "R24",
+    "name": "封面、標題、說明欄",
+    "to": "claude",
+    "tools": "Read"
+   }
+  ],
+  "25": [
+   {
+    "id": "R25",
+    "name": "英文旁白",
+    "to": "claude-cli",
+    "tools": "Read"
+   }
+  ]
+ },
+ "effects": [
+  "still",
+  "zoom_in",
+  "zoom_out",
+  "pan_right",
+  "pan_left",
+  "zoom_to",
+  "shake_in"
+ ],
+ "sfx_layers": [
+  "ambience",
+  "event",
+  "reaction",
+  "transition"
+ ],
+ "writes": {
+  "episode.json": 1,
+  "science/book_facts.json": [
+   2,
+   3
+  ],
+  "science/extra_facts.json": [
+   4,
+   5
+  ],
+  "science/": [
+   3,
+   5
+  ],
+  "outline_inputs.json": 7,
+  "topics.json": 7,
+  "outline.json": 7,
+  "outline_cast_props.json": 8,
+  "script.json": 8,
+  "polish.json": 9,
+  "breakdown.json": [
+   10,
+   11
+  ],
+  "maps/": 11,
+  "refs.json": [
+   12,
+   15,
+   16
+  ],
+  "storyboard.json": [
+   13,
+   14,
+   15
+  ],
+  "images/": [
+   16,
+   17
+  ],
+  "picks.json": 17,
+  "voice/": 17,
+  "voice_picks.json": 17,
+  "voice.json": 17,
+  "render/rough": 17,
+  "sfx.json": 20,
+  "sfx/": 20,
+  "preview/": 20,
+  "effects.json": 22,
+  "render/final": 22,
+  "narration_en.json": 25,
+  "voice_picks_en.json": 25,
+  "render/final_en": 25,
+  "cover/": 24,
+  "sb_rounds.json": 13,
+  "refs_plan.json": 12,
+  "names.json": 12,
+  "explain.json": 13,
+  "chapter_outline.json": 1
+ }
+}

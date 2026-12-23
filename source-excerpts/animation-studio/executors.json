@@ -1,0 +1,55 @@
+{
+ "_doc": "request 送給誰、怎麼送（2026-12-03）。cmd 是指令（{model}、{tools}、{out} 會換掉），request 文字從 stdin 送進去；有 {out} 的從那個檔讀回覆（codex 的 stdout 會連題目一起印），沒有就用 stdout。cmd 是 null 的不是程式送：claude＝對話裡的我（studio 產 request 文字，我把回覆貼回 request 頁或 cli.py reply）、you＝你填表單、script＝程式跑完用 req_record 留單。max_attempts＝檢查沒過自動重送的上限（寫在這裡，不寫在記憶）。",
+ "max_attempts": 3,
+ "quota_patterns": [
+  "hit your",
+  "usage limit",
+  "limit reached"
+ ],
+ "_quota_patterns": "CLI 輸出有這些字＝額度用完（2026-12-10：You've hit your 5-hour limit · resets 8:30pm）。撞到就整批停、不再送，印出 CLI 那一行（裡面有幾點恢復）。",
+ "executors": {
+  "claude-cli": {
+   "cmd": [
+    "claude",
+    "-p",
+    "--model",
+    "{model}",
+    "--no-session-persistence",
+    "--allowedTools",
+    "{tools}",
+    "--disallowedTools",
+    "Bash,Edit,Write,NotebookEdit,Agent,Task"
+   ],
+   "_model": "2026-12-11 使用者：「把claude cli調成opus 5.5」→ 這裡指定 claude-opus-5-5（只影響 studio 送的 request，不動 ~/.claude/settings.json；那裡的預設當時是 Fable 5.2）。之前（12-10）是不指定、跟 CLI 預設走。",
+   "_note": "2026-12-09：CLI 模型在專案目錄跑會讀到 CLAUDE.md，全域權限又放行 Bash(*)，曾自己跑 cli.py／run.py 再開一層 claude -p（EP4 第 8 步，巢狀每分鐘一個）；明確禁掉會動手的工具。",
+   "_disallowed": "2026-12-10：CLI 2.1.337 不認得 MultiEdit（會印警告），從禁用清單拿掉。",
+   "model": "claude-opus-5-5"
+  },
+  "codex": {
+   "cmd": [
+    "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex",
+    "exec",
+    "-s",
+    "read-only",
+    "--skip-git-repo-check",
+    "--ephemeral",
+    "-o",
+    "{out}",
+    "-"
+   ],
+   "model": "",
+   "note": "ChatGPT.app 內附的 codex-cli（0.171）；2026-12-03 用 stdin 送 PING 測過會回 JSON，最後回覆用 -o 讀"
+  },
+  "claude": {
+   "cmd": null
+  },
+  "you": {
+   "cmd": null
+  },
+  "script": {
+   "cmd": null
+  }
+ },
+ "cli_cwd": "~/.cache/stickman_cli_home",
+ "_cli_cwd": "CLI 模型跑的乾淨目錄（專案外、只有捷徑），不會讀到專案 CLAUDE.md 和記憶（2026-12-10）"
+}
