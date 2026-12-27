@@ -2,7 +2,7 @@
 
 Three systems I built with and on language models between August and December 2026, which together take a book chapter to a narrated animation in Chinese and then to an English dub with Japanese, German and Spanish subtitles. This repository is the case study: what each system does, the numbers it produced, the parts of it that run here, and what the AI did versus what I did.
 
-**Site with the video excerpt:** https://ifishlin.github.io/ai-production-line/
+**Demo site with the YouTube episode:** https://ifishlin.github.io/ai-production-line/
 
 ```
 photos of a chapter ──▶ [1] animation studio ──▶ Chinese episode ──▶ [3] localization ──▶ English dub + ja/de/es subtitles
@@ -62,7 +62,7 @@ Files taken from the live projects as they were produced, lightly trimmed, not r
 
 The code in the three source projects was written by Claude Code and Codex from my specifications; in the video pipeline 450 of 481 commits carry Claude's co-author trailer. I designed the workflows, wrote the rules the checks enforce, reviewed every output that reached a person, and asked for each mechanism after seeing the failure that needed it. The runnable extracts and this write-up were produced the same way and I ran what is shown.
 
-The source projects are private. The animation adapts chapters of a published book (narration rewritten, not read), so only a short excerpt of one episode is shown on the site. The video pipeline's news shorts are not included; only aggregate numbers from that work are.
+The source projects are private. The animation adapts chapters of a published book (narration rewritten, not read), and the demo site links to the published episode on YouTube. The video pipeline's news shorts are not included; only aggregate numbers from that work are.
 
 ## License
 

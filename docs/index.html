@@ -25,7 +25,7 @@
   header.hero p.lead { font-size: 1.15rem; max-width: 46em; margin: 0 0 8px; }
   header.hero p.meta { color: var(--ink-2); margin: 0; font-size: 0.95rem; }
   .video { margin: 28px 0 8px; background: #000; border-radius: 8px; overflow: hidden; }
-  .video video { display: block; width: 100%; height: auto; }
+  .video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
   .caption { color: var(--ink-2); font-size: 0.9rem; margin: 6px 0 0; }
   .numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 36px 0; }
   .numbers div { background: var(--bg-2); border-radius: 8px; padding: 14px 16px; }
@@ -74,9 +74,11 @@
   <p class="lead">Three systems built with and on language models that take a book chapter to a narrated animation, and the animation to an English dub with subtitles in three languages. This page is the case study; the repository has the write-ups, the artifacts and the parts that run.</p>
   <p class="meta">Yu-Yu Lin · August–December 2026 · <a href="https://github.com/ifishlin/ai-production-line">repository</a></p>
   <div class="video">
-    <video controls preload="metadata" poster="media/frame_trex.jpg" src="media/excerpt_ep1_en.mp4"></video>
+    <iframe src="https://www.youtube-nocookie.com/embed/a6IXrqcB7Ag"
+      title="YouTube video: 你跑得贏暴龍嗎？｜求生指南 EP1"
+      loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>
   </div>
-  <p class="caption">Episode 1, English version, first 2 min 47 s of 19 min 41 s. Images generated per shot from a storyboard the studio wrote (case 1); English narration translated, reviewed and fitted to the Chinese timing (case 3); voice: TTS. The chapter adapts a published book; narration is rewritten, not read.</p>
+  <p class="caption"><a href="https://www.youtube.com/watch?v=a6IXrqcB7Ag">Watch Episode 1 on YouTube</a></p>
 </header>
 
 <section class="numbers" aria-label="Key numbers">
@@ -166,11 +168,11 @@ URL or topic ──▶ [2] video pipeline ──▶ subtitled explainer         
 <section>
   <h2>Who did what</h2>
   <p>The code in the three source projects was written by Claude Code and Codex from my specifications; in the video pipeline 450 of 481 commits carry Claude's co-author trailer. I designed the workflows, wrote the rules the checks enforce, reviewed every output that reached a person, and asked for each mechanism after seeing the failure that needed it. The runnable extracts in the repository and this page were produced the same way, and I ran what is shown.</p>
-  <p>The source projects are private. The animation adapts chapters of a published book, so only the excerpt above is shown. The video pipeline's news shorts are not shown; only aggregate numbers from that work are.</p>
+  <p>The source projects are private. The animation adapts chapters of a published book. The published episode is available on YouTube. The video pipeline's news shorts are not shown; only aggregate numbers from that work are.</p>
 </section>
 
 <footer>
-  <p>Yu-Yu Lin · <a href="https://github.com/ifishlin">github.com/ifishlin</a> · Video excerpt and frames shown for review, not licensed for reuse. Code in the repository: MIT.</p>
+  <p>Yu-Yu Lin · <a href="https://github.com/ifishlin">github.com/ifishlin</a> · Video and frames shown for review. Rights remain with their respective holders. Code in the repository: MIT.</p>
 </footer>
 </main>
 
